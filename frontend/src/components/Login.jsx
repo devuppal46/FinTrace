@@ -1,13 +1,24 @@
-import React, { useState } from "react";
-import { AiOrb, Button, Card, Field, Input, Icon, Badge } from "../atom";
+import React, { useEffect, useState } from "react";
+import { Button, Card, Field, Input, Icon, Badge } from "../atom";
 import RupeeOrb from "./RupeeOrb";
-import { post } from "../lib/api.js";
+import { get, post } from "../lib/api.js";
 
 export default function Login({ onLogin, mock }) {
-  const [email, setEmail] = useState(mock ? "lokesh.m993@gmail.com" : "");
-  const [password, setPassword] = useState(mock ? "demo" : "");
+  const [demo, setDemo] = useState(null);
+  const [editedEmail, setEmail] = useState(null);
+  const [editedPassword, setPassword] = useState(null);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
+  const email = editedEmail ?? demo?.email ?? "";
+  const password = editedPassword ?? demo?.password ?? "";
+
+  useEffect(() => {
+    let mounted = true;
+    get("/api/demo-credentials").then((credentials) => {
+      if (mounted) setDemo(credentials);
+    }).catch(() => {}); // Manual sign-in is still available.
+    return () => { mounted = false; };
+  }, []);
 
   const submit = async (e) => {
     e.preventDefault();
@@ -38,11 +49,11 @@ export default function Login({ onLogin, mock }) {
             {mock && <Badge tone="ochre" dot>Mock data</Badge>}
           </div>
           <Field label="Email">
-            <Input type="email" autoComplete="username" placeholder="you@example.com" value={email}
+            <Input aria-label="Email" type="email" autoComplete="username" placeholder="you@example.com" value={email}
               onChange={(e) => setEmail(e.target.value)} required />
           </Field>
-          <Field label="Password" error={error || undefined}>
-            <Input type="password" autoComplete="current-password" placeholder="Demo password" value={password}
+          <Field label="Password" help={demo && <>Demo password <code>{demo.password}</code></>} error={error || undefined}>
+            <Input aria-label="Password" type="password" autoComplete="current-password" placeholder="Enter your password" value={password}
               onChange={(e) => setPassword(e.target.value)} error={!!error} required />
           </Field>
           <Button variant="primary" size="lg" type="submit" busy={busy} disabled={busy} style={{ width: "100%" }}>

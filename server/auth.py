@@ -13,12 +13,14 @@ import secrets
 import time
 from typing import Dict, Optional
 
-from server.config import _get
+from server.config import DEMO_USER, _get
 from server.sources import read_rows
 
 COOKIE = "pd_session"
 MAX_AGE = 12 * 3600
 DEMO_PASSWORD = _get("DEMO_PASSWORD", "paisadost")
+WELCOME_EMAIL = "demo@creditdost.example"
+WELCOME_PASSWORD = "demo123"
 _SECRET = (_get("SESSION_SECRET", "") or secrets.token_hex(32)).encode()
 
 
@@ -29,8 +31,13 @@ def users() -> Dict[str, Dict]:
 
 
 def check(email: str, password: str) -> Optional[Dict]:
-    user = users().get((email or "").strip().lower())
-    if user and hmac.compare_digest(password or "", DEMO_PASSWORD):
+    email = (email or "").strip().lower()
+    password_bytes = (password or "").encode()
+    if email == WELCOME_EMAIL and hmac.compare_digest(password_bytes, WELCOME_PASSWORD.encode()):
+        return user_by_id(DEMO_USER)
+
+    user = users().get(email)
+    if user and hmac.compare_digest(password_bytes, DEMO_PASSWORD.encode()):
         return user
     return None
 

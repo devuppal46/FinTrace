@@ -57,6 +57,11 @@ def _deny():
     return JSONResponse({"error": "not signed in"}, status_code=401)
 
 
+@app.get("/api/demo-credentials")
+async def demo_credentials():
+    return {"email": auth.WELCOME_EMAIL, "password": auth.WELCOME_PASSWORD}
+
+
 @app.post("/api/login")
 async def login(request: Request):
     body = await request.json()
