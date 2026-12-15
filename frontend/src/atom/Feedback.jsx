@@ -1,7 +1,7 @@
 import React, { useEffect } from "react";
 
 /** Modal — controlled: open, onClose. Escape and backdrop click close it. */
-export function Modal({ open, onClose, title, actions, children }) {
+export function Modal({ open, onClose, title, actions, labelledBy, children }) {
   useEffect(() => {
     if (!open) return;
     const onKey = (e) => e.key === "Escape" && onClose && onClose();
@@ -11,7 +11,7 @@ export function Modal({ open, onClose, title, actions, children }) {
   if (!open) return null;
   return (
     <div className="at-modal-backdrop" onClick={(e) => e.target === e.currentTarget && onClose && onClose()}>
-      <div className="at-modal" role="dialog" aria-modal="true">
+      <div className="at-modal" role="dialog" aria-modal="true" aria-labelledby={labelledBy}>
         {title && <h3 className="at-modal__title">{title}</h3>}
         <div className="at-modal__body">{children}</div>
         {actions && <div className="at-modal__actions">{actions}</div>}

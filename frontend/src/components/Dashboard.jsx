@@ -11,6 +11,7 @@ import { Insights, InsightList, Reminders, Dues, Balances, WhatIf, SectionHead }
 import EvidencePanel from "./EvidencePanel.jsx";
 import GraphView from "./GraphView.jsx";
 import IncomingCall from "./IncomingCall.jsx";
+import DemoUserPicker from "./DemoUserPicker.jsx";
 import Transcript from "./Transcript.jsx";
 import { useFileDrag, DropOverlay, docTypeInfo, isSupported, STEPS, ACCEPT } from "./Documents.jsx";
 import Forecast from "./Forecast.jsx";
@@ -478,21 +479,14 @@ export default function Dashboard({ user, onLogout }) {
             <Switch checked={dark} onChange={(e) => setTheme(e.target.checked ? "dark" : "light")} aria-label="Dark mode" />
           </label>
           {personas.length > 0 ? (
-            <>
-              <label className="at-label" htmlFor="pd-demo-user">Demo user</label>
-              <div className="pd-persona-field">
-                <select id="pd-demo-user" className="pd-persona" value={user.id} onChange={(e) => switchUser(e.target.value)}>
-                  {personas.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
-                </select>
-              </div>
-            </>
+            <DemoUserPicker personas={personas} user={user} onSelect={switchUser} />
           ) : (
             <>
               <div className="at-label">Demo user</div>
               <div className="pd-user__name">{user.name}</div>
             </>
           )}
-          <button type="button" className="pd-side__logout" onClick={logout}>
+          <button type="button" className="pd-side__logout at-sidebar__item" onClick={logout}>
             Log out <Icon name="arrow-right" size={16} />
           </button>
         </div>

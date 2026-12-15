@@ -1,6 +1,5 @@
-import React, { useEffect } from "react";
-import { Modal, AiOrb, Button, Icon, Badge } from "../atom";
-import RupeeOrb from "./RupeeOrb";
+import React, { useEffect, useId } from "react";
+import { Modal, Button, Icon, Badge } from "../atom";
 import { inr, fmtDate } from "../lib/format.js";
 
 // Soft two-tone ring via WebAudio; returns stop(). Closed before the call's own
@@ -32,60 +31,44 @@ function startRing() {
 
 export default function IncomingCall({ data, onAccept, onDecline }) {
   const open = !!data;
+  const titleId = useId();
   useEffect(() => {
     if (!open) return;
     const stop = startRing();
     return stop;
   }, [open]);
 
-  const due = data && data.due;
-  const bal = data && data.balance;
+  const due = data?.due;
   return (
-    <Modal open={open} onClose={onDecline}>
+    <Modal open={open} onClose={onDecline} labelledBy={titleId}>
       {open && (
         <div className="pd-call">
-          <div className="pd-call__ring">
-            <span className="pd-call__wave" style={{ "--d": "0s" }} />
-            <span className="pd-call__wave" style={{ "--d": "0.8s" }} />
-            <span className="pd-call__wave" style={{ "--d": "1.6s" }} />
-            <RupeeOrb state="listening" size={120} />
-          </div>
-          <div className="at-label pd-call__label"><span className="pd-pulse-dot" /> Incoming call</div>
-          <h2 className="pd-call__name">FinTrace</h2>
-          <p className="pd-dim pd-sm pd-call__sub">Payment alert {data.simulated && <Badge tone="ochre" dot>simulated</Badge>}</p>
+          <header className="pd-call__header">
+            <span className="pd-call__icon"><Icon name="phone" size={21} /></span>
+            <div className="pd-call__caller">
+              <div className="pd-call__label" id={titleId}>Incoming call</div>
+              <h2 className="pd-call__name">FinTrace</h2>
+            </div>
+            {data.simulated && <Badge tone="ochre">Simulated</Badge>}
+          </header>
 
           {due && (
             <div className="pd-call__info">
-              <div className="pd-row pd-row--between">
+              <div className="pd-call__due">
                 <span className="pd-call__due-title">{due.title}</span>
-                <Badge tone="madder" dot>due {fmtDate(due.due_date, { year: false })}</Badge>
+                {due.due_date && <time className="pd-call__due-date" dateTime={due.due_date}>Due {fmtDate(due.due_date, { year: false })}</time>}
               </div>
               <div className="pd-call__amt">{inr(due.amount)}</div>
-              <div className="pd-dim pd-xs">{due.account_ref} · {due.source_label}</div>
-              {bal && (
-                <div className="pd-call__bal">
-                  <span className="pd-dim pd-xs">Balance {bal.account_ref}</span>
-                  <b>{inr(bal.amount)}</b>
-                  <span className="pd-dim pd-xs">{bal.source_label || (bal.source_ids || []).join(", ")}</span>
-                </div>
-              )}
             </div>
           )}
-          {data.reason && <p className="pd-xs pd-dim pd-call__reason">{data.reason}</p>}
 
           <div className="pd-call__actions">
-            <div className="pd-call__action">
-              <Button variant="danger" size="lg" className="pd-call__btn" onClick={onDecline} aria-label="Decline">
-                <Icon name="x" size={22} />
-              </Button>
-              <span className="pd-xs pd-dim">Decline</span>
-            </div>
-            <div className="pd-call__action">
-              <Button variant="primary" size="lg" className="pd-call__btn pd-call__btn--accept" onClick={onAccept} aria-label="Accept">
-                <Icon name="phone" size={22} />
-              </Button>
-              <span className="pd-xs pd-dim">Accept</span>
-            </div>
+            <Button className="pd-call__btn pd-call__btn--decline" onClick={onDecline}>
+              <Icon name="x" size={17} /> Decline
+            </Button>
+            <Button className="pd-call__btn pd-call__btn--accept" onClick={onAccept}>
+              <Icon name="phone" size={17} /> Accept
+            </Button>
           </div>
         </div>
       )}
