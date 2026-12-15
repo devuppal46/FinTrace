@@ -9,6 +9,9 @@ models/*.onnx
 models/*.download
 server.log
 
-buildathon/
+/data/datasets/*
+!/data/datasets/emails/
+/data/datasets/emails/*
+!/data/datasets/emails/users_data.csv
 frontend/node_modules/
 

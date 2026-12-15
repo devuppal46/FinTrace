@@ -103,7 +103,7 @@ flowchart LR
     G[("graph.db<br/>SQLite per user")]
   end
 
-  DATA[("buildathon/<br/>sms.csv · emails.csv · CSVs")]
+  DATA[("data/datasets/<br/>sms.csv · emails.csv · CSVs")]
   OAI4M["gpt-4o-mini<br/>leftover SMS only"]
 
   MIC -- binary PCM --> WS
@@ -130,7 +130,7 @@ flowchart LR
 
 ```mermaid
 flowchart TD
-  subgraph Raw["Raw data · buildathon/"]
+  subgraph Raw["Raw data · data/datasets/"]
     SMS["sms/sms.csv"]
     EML["emails/emails.csv"]
     CSV["investment/ orders, holdings, sip_plans<br/>insurance/policies · loan/emis, loan_applications"]
@@ -507,9 +507,9 @@ python3 -m venv .venv
 source .venv/bin/activate
 pip install -e ".[dev]"
 
-# 2. Dataset: put the buildathon folder at ./buildathon
-#    (buildathon/sms/sms.csv, buildathon/emails/emails.csv, buildathon/emails/users_data.csv,
-#     buildathon/investment/, buildathon/insurance/, buildathon/loan/)
+# 2. Dataset: the checkout includes the demo user directory and cached ledgers.
+#    To rebuild the ledgers, put the raw dataset under ./data/datasets:
+#    sms/sms.csv, emails/emails.csv, investment/, insurance/, loan/
 
 # 3. Keys: create .env at the project root (see .env.example)
 
@@ -532,14 +532,14 @@ python -m pytest
 | `DEMO_PASSWORD` | yes | The shared password for all 24 dataset emails (default `paisadost`) |
 | `SESSION_SECRET` | yes | HMAC key for the session cookie. If it's unset, a random one is generated per run, so everyone is logged out on restart |
 | `AS_OF` | yes | "Today" for the data. Use `2026-10-16`, because the snapshot ends on 16 Oct 2026 |
-| `PAISA_DATA_DIR` | optional | Dataset location (default `./buildathon`) |
+| `PAISA_DATA_DIR` | optional | Input dataset location (default `./data/datasets`) |
 | `PAISA_LLM_FALLBACK` | optional | `1` (default) labels leftover SMS with `gpt-4o-mini`; `0` turns it off |
 
 `PAISA_STORE_DIR` (default `./data`) and `DEMO_USER` can also be overridden.
 
 ### Signing in
 
-* Use any email from `buildathon/emails/users_data.csv` with `DEMO_PASSWORD`.
+* Use a cached demo persona's email from `data/datasets/emails/users_data.csv` with `DEMO_PASSWORD`. Other users require the raw dataset to build their ledgers.
 * The demo user is **Lokesh Verma** (`1749913629362473`), who has the richest data.
 * After you sign in, the sidebar's **Demo user** switcher moves between the 7 personas:
 
@@ -569,7 +569,7 @@ python -m pytest
 
 ## Done-when checklist
 
-Run `python -m pytest tests/test_paisadost.py -v`. These checks require the raw dataset and are skipped when `buildathon/sms/sms.csv` is missing.
+Run `python -m pytest tests/test_paisadost.py -v`. These checks require the raw dataset and are skipped when `sms/sms.csv` is missing from the dataset folder.
 
 | # | Behavior | How it's met | Test |
 |---|---|---|---|
@@ -637,8 +637,9 @@ The full suite (`python -m pytest`) also runs the voice-layer tests offline, wit
 ├── web/index.html            original voice console (fallback when no frontend build)
 ├── scripts/latency_harness.py
 ├── models/silero_vad.onnx
-├── buildathon/               dataset (gitignored)
-├── data/                     per-user caches: ledger, graph.db, reminders, LLM labels (gitignored)
+├── data/
+│   ├── datasets/             input dataset and demo user directory
+│   └── <user_id>/            ledger, graph.db, reminders, and uploaded documents
 ├── SCHEMA.md · API.md
 └── pyproject.toml
 ```
