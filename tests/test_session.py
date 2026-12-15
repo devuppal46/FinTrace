@@ -5,6 +5,9 @@ from __future__ import annotations
 
 import asyncio
 
+import httpx
+
+from voice_ai import elevenlabs
 from voice_ai.audio.vad import VADEvent
 from voice_ai.cache import AudioCache
 from voice_ai.hooks import TurnPlan
@@ -101,6 +104,34 @@ async def test_realtime_failure_falls_back_to_batch_scribe():
     await until(lambda: transport.of_type("metrics"))
     assert batch.calls == 1 and transport.of_type("metrics")[0]["stt_source"] == "batch"
     assert transport.of_type("transcript")[0]["text"] == "Fallback words."
+
+
+async def test_rejected_voice_key_is_reported_once_without_retrying_playback(monkeypatch):
+    paths = []
+
+    def reject(request):
+        paths.append(request.url.path)
+        return httpx.Response(401, json={"detail": {"status": "invalid_api_key"}})
+
+    async with httpx.AsyncClient(transport=httpx.MockTransport(reject)) as client:
+        monkeypatch.setattr(elevenlabs, "_client", client)
+        monkeypatch.setattr(elevenlabs, "_regions", {})
+        session, transport = make(tts=elevenlabs.ElevenLabsTTS("test-key"),
+                                  ear=FakeEar(fail=True), batch=elevenlabs.ScribeBatch("test-key"),
+                                  greeting="Hello, how can I help?")
+        try:
+            await session.start()
+            await until(lambda: bool(transport.of_type("turn_complete")))
+            await utterance(session)
+            await until(lambda: "/v1/speech-to-text" in paths)
+            await until(lambda: transport.of_type("status")[-1]["status"] == "listening")
+            assert sum(path.startswith("/v1/text-to-speech/") for path in paths) == 1
+            errors = transport.of_type("error")
+            assert len(errors) == 1
+            assert "ELEVENLABS_API_KEY" in errors[0]["message"]
+            assert not transport.chunks
+        finally:
+            await session.close()
 
 
 async def test_noise_transcripts_never_reach_the_model():

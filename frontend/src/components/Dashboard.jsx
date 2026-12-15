@@ -1,11 +1,11 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { AiOrb, Button, Card, Input, Icon, Badge, Tabs, Navbar, Avatar, Toast, Tooltip, Switch } from "../atom";
+import { AiOrb, Button, Card, Input, Icon, Badge, Tabs, Navbar, Toast, Tooltip, Switch } from "../atom";
 import RupeeOrb from "./RupeeOrb";
 import CashFlow from "./CashFlow.jsx";
 import { get, post, getMode, onMode, uploadDocument } from "../lib/api.js";
 import { VoiceClient } from "../lib/voice.js";
 import { MockVoice } from "../lib/mockVoice.js";
-import { initials, fmtDate } from "../lib/format.js";
+import { fmtDate } from "../lib/format.js";
 import HealthRing from "./HealthRing.jsx";
 import { Insights, InsightList, Reminders, Dues, Balances, WhatIf, SectionHead } from "./Panels.jsx";
 import EvidencePanel from "./EvidencePanel.jsx";
@@ -477,16 +477,24 @@ export default function Dashboard({ user, onLogout }) {
             <span>Dark mode</span>
             <Switch checked={dark} onChange={(e) => setTheme(e.target.checked ? "dark" : "light")} aria-label="Dark mode" />
           </label>
-          <div className="at-label">Demo user</div>
           {personas.length > 0 ? (
-            <select className="pd-persona" value={user.id} onChange={(e) => switchUser(e.target.value)} aria-label="Switch demo user">
-              {personas.map((p) => <option key={p.id} value={p.id}>{p.name} · {p.tag}</option>)}
-            </select>
-          ) : <div className="pd-user__name">{user.name}</div>}
-          <div className="pd-row pd-row--between">
-            <span className="pd-user"><Avatar size="sm">{initials(user.name)}</Avatar><span className="pd-sm">{user.name}</span></span>
-            <Button variant="ghost" size="sm" onClick={logout}>Log out</Button>
-          </div>
+            <>
+              <label className="at-label" htmlFor="pd-demo-user">Demo user</label>
+              <div className="pd-persona-field">
+                <select id="pd-demo-user" className="pd-persona" value={user.id} onChange={(e) => switchUser(e.target.value)}>
+                  {personas.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
+                </select>
+              </div>
+            </>
+          ) : (
+            <>
+              <div className="at-label">Demo user</div>
+              <div className="pd-user__name">{user.name}</div>
+            </>
+          )}
+          <button type="button" className="pd-side__logout" onClick={logout}>
+            Log out <Icon name="arrow-right" size={16} />
+          </button>
         </div>
       </aside>
 

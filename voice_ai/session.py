@@ -35,6 +35,7 @@ from voice_ai.audio.vad import FRAME_DURATION_MS, FRAME_SIZE_BYTES, VADEvent, VA
 from voice_ai.audio.vad_engines import describe_engine
 from voice_ai.cache import AudioCache, audio_cache
 from voice_ai.ear.scribe import Transcription
+from voice_ai.elevenlabs import ElevenLabsAuthError
 from voice_ai.events import (
     ConnectedEvent,
     ControlEvent,
@@ -141,6 +142,7 @@ class VoiceSession:
         self._turn_spoke = False
         self._hanging_up = False
         self._closed = False
+        self._reported_voice_auth_error = False
         # An onset was heard over the agent but has not yet sustained long
         # enough to justify cutting the agent off.
         self._pending_barge_in = False
@@ -381,6 +383,9 @@ class VoiceSession:
                 metrics.stt_source = "batch"
             except asyncio.CancelledError:
                 raise
+            except ElevenLabsAuthError:
+                await self._report_voice_auth_error()
+                return None
             except Exception as exc:
                 logger.error(f"[STT] Batch Scribe failed: {exc!r}")
                 result = None
@@ -732,7 +737,7 @@ class VoiceSession:
                 async with gate:
                     try:
                         unit.sample_rate, upstream = await self.tts.open(text, language=self.language)
-                    except asyncio.CancelledError:
+                    except (asyncio.CancelledError, ElevenLabsAuthError):
                         raise
                     except Exception as exc:
                         logger.warning(f"[TTS] Could not open a stream ({exc!r}) — one-shot")
@@ -748,6 +753,8 @@ class VoiceSession:
                     self.cache.put(text, voice, unit.sample_rate, bytes(kept))
             except asyncio.CancelledError:
                 raise
+            except ElevenLabsAuthError:
+                await self._report_voice_auth_error()
             except Exception as exc:
                 # One unspeakable sentence costs that sentence, not the turn.
                 logger.error(f"[TTS] Failed mid-sentence: {exc!r}")
@@ -808,6 +815,16 @@ class VoiceSession:
                 self._turn_spoke = True
 
     # ── Helpers ───────────────────────────────────────────────────────────────
+
+    async def _report_voice_auth_error(self) -> None:
+        if self._reported_voice_auth_error:
+            return
+        self._reported_voice_auth_error = True
+        logger.warning("[Voice] ElevenLabs rejected the configured API key or permissions")
+        await self._emit(ErrorEvent(message=(
+            "ElevenLabs rejected the voice API key. Check ELEVENLABS_API_KEY in .env and restart FinTrace. "
+            "You can type a question in the meantime."
+        )))
 
     @staticmethod
     def _done(result) -> asyncio.Future:

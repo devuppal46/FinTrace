@@ -27,6 +27,10 @@ _RESIDENCY_MISMATCH = "data residency stack"
 _regions: Dict[str, str] = {}   # api key -> region
 _client: Optional[httpx.AsyncClient] = None
 
+
+class ElevenLabsAuthError(RuntimeError):
+    """ElevenLabs rejected the configured credential."""
+
 # ISO 639 codes Scribe reports, to the BCP-47 the session speaks.
 _ISO_TO_CODE = {
     "eng": "en-IN", "en": "en-IN", "hin": "hi-IN", "hi": "hi-IN",
@@ -132,6 +136,8 @@ class ElevenLabsTTS:
             await response.aclose()
             if is_residency_mismatch(response.status_code, body):
                 _regions.pop(self.api_key, None)   # the key moved stacks; re-probe next time
+            elif response.status_code == 401:
+                raise ElevenLabsAuthError
             raise RuntimeError(f"ElevenLabs TTS HTTP {response.status_code}: {body[:140]!r}")
 
         async def chunks() -> AsyncIterator[bytes]:
@@ -164,6 +170,8 @@ class ElevenLabsTTS:
             headers={"xi-api-key": self.api_key}, params={"output_format": f"pcm_{self.sample_rate}"},
             json=self._payload(text, language), timeout=12.0,
         )
+        if response.status_code == 401 and not is_residency_mismatch(response.status_code, response.content):
+            raise ElevenLabsAuthError
         if response.status_code != 200 or not response.content:
             logger.error(f"[TTS] HTTP {response.status_code}: {response.text[:140]}")
             return None
@@ -195,6 +203,8 @@ class ScribeBatch:
             data={"model_id": self.model, "tag_audio_events": "false", "diarize": "false"},
             timeout=d.SCRIBE_BATCH_TIMEOUT_S,
         )
+        if response.status_code == 401 and not is_residency_mismatch(response.status_code, response.content):
+            raise ElevenLabsAuthError
         if response.status_code != 200:
             logger.warning(f"[STT] Scribe batch HTTP {response.status_code}: {response.text[:120]}")
             return None
