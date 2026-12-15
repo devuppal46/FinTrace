@@ -91,6 +91,7 @@ ELEVENLABS_API_KEY=your_elevenlabs_key
 GEMINI_API_KEY=your_gemini_key
 
 # Optional
+ELEVENLABS_VOICE_ID=              # choose a voice available to your ElevenLabs plan
 OPENAI_API_KEY=your_openai_key   # used by web_lookup (or if STT_PROVIDER="openai")
 DEMO_PASSWORD=paisadost          # default login password
 SESSION_SECRET=change-me

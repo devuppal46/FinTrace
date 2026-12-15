@@ -28,8 +28,19 @@ _regions: Dict[str, str] = {}   # api key -> region
 _client: Optional[httpx.AsyncClient] = None
 
 
-class ElevenLabsAuthError(RuntimeError):
-    """ElevenLabs rejected the configured credential."""
+class ElevenLabsVoiceError(RuntimeError):
+    """A voice-service error with a message safe to display to the caller."""
+
+
+class ElevenLabsAuthError(ElevenLabsVoiceError):
+    def __init__(self) -> None:
+        super().__init__("ElevenLabs rejected the voice API key. Check ELEVENLABS_API_KEY in .env and restart FinTrace.")
+
+
+class ElevenLabsPlanError(ElevenLabsVoiceError):
+    def __init__(self) -> None:
+        super().__init__("ElevenLabs blocked speech playback on the current plan. Check voice access and available credits.")
+
 
 # ISO 639 codes Scribe reports, to the BCP-47 the session speaks.
 _ISO_TO_CODE = {
@@ -138,6 +149,8 @@ class ElevenLabsTTS:
                 _regions.pop(self.api_key, None)   # the key moved stacks; re-probe next time
             elif response.status_code == 401:
                 raise ElevenLabsAuthError
+            elif response.status_code == 402:
+                raise ElevenLabsPlanError
             raise RuntimeError(f"ElevenLabs TTS HTTP {response.status_code}: {body[:140]!r}")
 
         async def chunks() -> AsyncIterator[bytes]:
@@ -172,6 +185,8 @@ class ElevenLabsTTS:
         )
         if response.status_code == 401 and not is_residency_mismatch(response.status_code, response.content):
             raise ElevenLabsAuthError
+        if response.status_code == 402:
+            raise ElevenLabsPlanError
         if response.status_code != 200 or not response.content:
             logger.error(f"[TTS] HTTP {response.status_code}: {response.text[:140]}")
             return None

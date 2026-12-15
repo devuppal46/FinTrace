@@ -4,9 +4,8 @@ Every number here was tuned on live calls in the system this was distilled
 from; the comments say why each one is what it is. They are constants, not
 settings: change one by editing it here, deliberately, with a reason.
 
-Keys are read once, from ``.env`` at the project root (or the process
-environment): ``OPENAI_API_KEY`` and ``ELEVENLABS_API_KEY``. A missing key is
-a startup error naming it — never a call that half-works.
+Provider settings come from ``.env`` at the project root or the process
+environment. A missing required key is reported at startup.
 """
 
 from __future__ import annotations
@@ -33,8 +32,8 @@ LLM_MAX_TOOL_ROUNDS = 3
 # ElevenLabs Flash v2.5: the low-latency multilingual model (Hindi included),
 # and the family that streams fastest.
 TTS_MODEL = "eleven_flash_v2_5"
-# Vikram S — Clear & Respectful (Indian male), from the account's voice library.
-TTS_VOICE_ID = "SLa3GDQHUGaRpH5GNvFL"
+# George, a preset verified with the current demo account. Override per workspace.
+TTS_VOICE_ID = "JBFqnCBsd6RMkjVDRZzb"
 TTS_SAMPLE_RATE = 22050
 TTS_VOICE_SETTINGS = {"stability": 0.5, "similarity_boost": 0.75, "style": 0.0, "use_speaker_boost": True}
 # How many sentences may be in synthesis at once. Playout stays in order.
@@ -151,6 +150,7 @@ class Keys:
     openai: str        # still used for OpenAI STT if STT_PROVIDER=="openai"
     elevenlabs: str
     gemini: str        # Gemini API key for LLM + fallback
+    elevenlabs_voice_id: str = TTS_VOICE_ID
 
 
 class MissingKeyError(RuntimeError):
@@ -171,10 +171,10 @@ def _read_env_file(path: Path) -> dict:
 
 
 def load_keys(env_file: Path | None = None) -> Keys:
-    """Read both keys once. The process environment wins over ``.env``.
+    """Read provider settings. The process environment wins over ``.env``.
 
     Required: ELEVENLABS_API_KEY, GEMINI_API_KEY.
-    Optional: OPENAI_API_KEY (only needed when STT_PROVIDER=="openai").
+    Optional: OPENAI_API_KEY, ELEVENLABS_VOICE_ID.
     """
     file_values = _read_env_file(env_file or PROJECT_ROOT / ".env")
     found = {name: os.environ.get(name) or file_values.get(name, "")
@@ -187,5 +187,6 @@ def load_keys(env_file: Path | None = None) -> Keys:
             f"Missing {' and '.join(missing)} — add {'them' if len(missing) > 1 else 'it'} to "
             f"{env_file or PROJECT_ROOT / '.env'} (see .env.example)."
         )
-    return Keys(openai=found.get("OPENAI_API_KEY", ""), elevenlabs=found["ELEVENLABS_API_KEY"],
-                gemini=found["GEMINI_API_KEY"])
+    voice_id = os.environ.get("ELEVENLABS_VOICE_ID") or file_values.get("ELEVENLABS_VOICE_ID") or TTS_VOICE_ID
+    return Keys(openai=found["OPENAI_API_KEY"], elevenlabs=found["ELEVENLABS_API_KEY"],
+                gemini=found["GEMINI_API_KEY"], elevenlabs_voice_id=voice_id)

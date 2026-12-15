@@ -9,7 +9,7 @@ import pytest
 
 from voice_ai.audio.codecs import pcm16_to_wav, rms_energy
 from voice_ai.cache import AudioCache
-from voice_ai.defaults import MissingKeyError, load_keys
+from voice_ai.defaults import LLM_MODEL, TTS_VOICE_ID, MissingKeyError, load_keys
 from voice_ai.language import detect_local
 from voice_ai.llm import Conversation, OpenAILLM, TextDelta, ToolCall
 from voice_ai.playback import PlaybackClock
@@ -98,14 +98,19 @@ def test_language_from_the_words():
 
 
 def test_keys_load_from_env_file_and_a_missing_one_is_named(tmp_path, monkeypatch):
-    monkeypatch.delenv("OPENAI_API_KEY", raising=False)
-    monkeypatch.delenv("ELEVENLABS_API_KEY", raising=False)
+    for name in ("OPENAI_API_KEY", "ELEVENLABS_API_KEY", "GEMINI_API_KEY", "ELEVENLABS_VOICE_ID"):
+        monkeypatch.delenv(name, raising=False)
     env = tmp_path / ".env"
-    env.write_text("# comment\nOPENAI_API_KEY=sk-test\nELEVENLABS_API_KEY='el-test'\n")
+    env.write_text("# comment\nELEVENLABS_API_KEY='el-test'\nGEMINI_API_KEY=gem-test\n")
     keys = load_keys(env)
-    assert (keys.openai, keys.elevenlabs) == ("sk-test", "el-test")
-    env.write_text("OPENAI_API_KEY=\nELEVENLABS_API_KEY=el\n")
-    with pytest.raises(MissingKeyError, match="OPENAI_API_KEY"):
+    assert (keys.openai, keys.elevenlabs, keys.gemini) == ("", "el-test", "gem-test")
+    assert keys.elevenlabs_voice_id == TTS_VOICE_ID
+    env.write_text("ELEVENLABS_API_KEY=el-test\nGEMINI_API_KEY=gem-test\nELEVENLABS_VOICE_ID=file-voice\n")
+    assert load_keys(env).elevenlabs_voice_id == "file-voice"
+    monkeypatch.setenv("ELEVENLABS_VOICE_ID", "process-voice")
+    assert load_keys(env).elevenlabs_voice_id == "process-voice"
+    env.write_text("ELEVENLABS_API_KEY=el\n")
+    with pytest.raises(MissingKeyError, match="GEMINI_API_KEY"):
         load_keys(env)
 
 
@@ -131,7 +136,7 @@ async def test_the_openai_stream_becomes_text_and_assembled_tool_calls():
     llm = OpenAILLM("unused", client=client)
     events = [e async for e in llm.stream([{"role": "user", "content": "hi"}], tools=[{"type": "function"}])]
     assert events == [TextDelta("Let me "), TextDelta("check."), ToolCall("call_1", "order_status", {"id": "42"})]
-    assert captured["model"] == "gpt-4o" and captured["stream"] is True and captured["tools"]
+    assert captured["model"] == LLM_MODEL and captured["stream"] is True and captured["tools"]
 
 
 def test_history_window_never_splits_a_tool_result_from_its_call():

@@ -6,6 +6,7 @@ from __future__ import annotations
 import asyncio
 
 import httpx
+import pytest
 
 from voice_ai import elevenlabs
 from voice_ai.audio.vad import VADEvent
@@ -106,12 +107,14 @@ async def test_realtime_failure_falls_back_to_batch_scribe():
     assert transport.of_type("transcript")[0]["text"] == "Fallback words."
 
 
-async def test_rejected_voice_key_is_reported_once_without_retrying_playback(monkeypatch):
+@pytest.mark.parametrize(("status", "expected_message"), [(401, "ELEVENLABS_API_KEY"), (402, "current plan")])
+async def test_rejected_playback_is_reported_once_without_retrying(monkeypatch, status, expected_message):
     paths = []
 
     def reject(request):
         paths.append(request.url.path)
-        return httpx.Response(401, json={"detail": {"status": "invalid_api_key"}})
+        code = "invalid_api_key" if status == 401 else "paid_plan_required"
+        return httpx.Response(status, json={"detail": {"status": code}})
 
     async with httpx.AsyncClient(transport=httpx.MockTransport(reject)) as client:
         monkeypatch.setattr(elevenlabs, "_client", client)
@@ -128,7 +131,7 @@ async def test_rejected_voice_key_is_reported_once_without_retrying_playback(mon
             assert sum(path.startswith("/v1/text-to-speech/") for path in paths) == 1
             errors = transport.of_type("error")
             assert len(errors) == 1
-            assert "ELEVENLABS_API_KEY" in errors[0]["message"]
+            assert expected_message in errors[0]["message"]
             assert not transport.chunks
         finally:
             await session.close()

@@ -35,7 +35,7 @@ from voice_ai.audio.vad import FRAME_DURATION_MS, FRAME_SIZE_BYTES, VADEvent, VA
 from voice_ai.audio.vad_engines import describe_engine
 from voice_ai.cache import AudioCache, audio_cache
 from voice_ai.ear.scribe import Transcription
-from voice_ai.elevenlabs import ElevenLabsAuthError
+from voice_ai.elevenlabs import ElevenLabsVoiceError
 from voice_ai.events import (
     ConnectedEvent,
     ControlEvent,
@@ -109,7 +109,7 @@ class VoiceSession:
 
             keys = load_keys()
             llm = llm or OpenAILLM(keys.gemini, base_url=d.GEMINI_BASE_URL)
-            tts = tts or ElevenLabsTTS(keys.elevenlabs)
+            tts = tts or ElevenLabsTTS(keys.elevenlabs, voice_id=keys.elevenlabs_voice_id)
             if d.STT_PROVIDER == "openai":
                 ear_factory = ear_factory or (lambda language: NoStreamEar())
                 batch_stt = batch_stt or OpenAIBatch(keys.openai)
@@ -142,7 +142,7 @@ class VoiceSession:
         self._turn_spoke = False
         self._hanging_up = False
         self._closed = False
-        self._reported_voice_auth_error = False
+        self._reported_voice_errors: set[str] = set()
         # An onset was heard over the agent but has not yet sustained long
         # enough to justify cutting the agent off.
         self._pending_barge_in = False
@@ -383,8 +383,8 @@ class VoiceSession:
                 metrics.stt_source = "batch"
             except asyncio.CancelledError:
                 raise
-            except ElevenLabsAuthError:
-                await self._report_voice_auth_error()
+            except ElevenLabsVoiceError as exc:
+                await self._report_voice_error(exc)
                 return None
             except Exception as exc:
                 logger.error(f"[STT] Batch Scribe failed: {exc!r}")
@@ -737,7 +737,7 @@ class VoiceSession:
                 async with gate:
                     try:
                         unit.sample_rate, upstream = await self.tts.open(text, language=self.language)
-                    except (asyncio.CancelledError, ElevenLabsAuthError):
+                    except (asyncio.CancelledError, ElevenLabsVoiceError):
                         raise
                     except Exception as exc:
                         logger.warning(f"[TTS] Could not open a stream ({exc!r}) — one-shot")
@@ -753,8 +753,8 @@ class VoiceSession:
                     self.cache.put(text, voice, unit.sample_rate, bytes(kept))
             except asyncio.CancelledError:
                 raise
-            except ElevenLabsAuthError:
-                await self._report_voice_auth_error()
+            except ElevenLabsVoiceError as exc:
+                await self._report_voice_error(exc)
             except Exception as exc:
                 # One unspeakable sentence costs that sentence, not the turn.
                 logger.error(f"[TTS] Failed mid-sentence: {exc!r}")
@@ -816,15 +816,13 @@ class VoiceSession:
 
     # ── Helpers ───────────────────────────────────────────────────────────────
 
-    async def _report_voice_auth_error(self) -> None:
-        if self._reported_voice_auth_error:
+    async def _report_voice_error(self, error: ElevenLabsVoiceError) -> None:
+        message = str(error)
+        if message in self._reported_voice_errors:
             return
-        self._reported_voice_auth_error = True
-        logger.warning("[Voice] ElevenLabs rejected the configured API key or permissions")
-        await self._emit(ErrorEvent(message=(
-            "ElevenLabs rejected the voice API key. Check ELEVENLABS_API_KEY in .env and restart FinTrace. "
-            "You can type a question in the meantime."
-        )))
+        self._reported_voice_errors.add(message)
+        logger.warning("[Voice] %s", message)
+        await self._emit(ErrorEvent(message=message))
 
     @staticmethod
     def _done(result) -> asyncio.Future:
