@@ -1,4 +1,4 @@
-"""Feed Credit Dost: drop in a credit report or statement; it reads, verifies, merges.
+"""Feed FinTrace: drop in a credit report or statement; it reads, verifies, merges.
 
     result = ingest(dost, data, filename, password)
 

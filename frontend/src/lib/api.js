@@ -40,12 +40,12 @@ export async function bootstrap() {
   let r;
   try { r = await raw("GET", "/api/me"); } catch { r = null; }
   if (!r || unreachable(r)) {
-    console.warn("[paisadost] backend unreachable, using mock mode");
+    console.warn("[fintrace] backend unreachable, using mock mode");
     state.mockRest = true; state.mockWs = true; emit();
     try { return await mockHandle("GET", "/api/me"); } catch { return null; }
   }
   if (r.status === 404) {
-    console.warn("[paisadost] /api routes missing, mocking REST (voice stays real)");
+    console.warn("[fintrace] /api routes missing, mocking REST (voice stays real)");
     state.mockRest = true; emit();
     try { return await mockHandle("GET", "/api/me"); } catch { return null; }
   }
@@ -65,7 +65,7 @@ export async function api(method, path, body) {
   let r;
   try { r = await raw(method, path, body); } catch (e) { r = null; }
   if (!r || unreachable(r) || r.status === 404) {
-    console.warn(`[paisadost] ${method} ${path} → mock (${r ? r.status : "network"})`);
+    console.warn(`[fintrace] ${method} ${path} → mock (${r ? r.status : "network"})`);
     if (!state.partial) { state.partial = true; emit(); }
     return mockHandle(method, path, body);
   }
@@ -98,7 +98,7 @@ export async function uploadDocument(file, password) {
   } catch { res = null; }
   const r = res ? { status: res.status, ok: res.ok, data, text } : null;
   if (!r || unreachable(r) || r.status === 404) {
-    console.warn(`[paisadost] POST /api/documents → mock (${r ? r.status : "network"})`);
+    console.warn(`[fintrace] POST /api/documents → mock (${r ? r.status : "network"})`);
     if (!state.partial) { state.partial = true; emit(); }
     return viaMock();
   }

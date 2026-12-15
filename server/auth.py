@@ -19,8 +19,9 @@ from server.sources import read_rows
 COOKIE = "pd_session"
 MAX_AGE = 12 * 3600
 DEMO_PASSWORD = _get("DEMO_PASSWORD", "paisadost")
-WELCOME_EMAIL = "demo@creditdost.example"
+WELCOME_EMAIL = "demo@fintrace.example"
 WELCOME_PASSWORD = "demo123"
+_LEGACY_WELCOME_EMAIL = "demo@creditdost.example"
 _SECRET = (_get("SESSION_SECRET", "") or secrets.token_hex(32)).encode()
 
 
@@ -33,7 +34,7 @@ def users() -> Dict[str, Dict]:
 def check(email: str, password: str) -> Optional[Dict]:
     email = (email or "").strip().lower()
     password_bytes = (password or "").encode()
-    if email == WELCOME_EMAIL and hmac.compare_digest(password_bytes, WELCOME_PASSWORD.encode()):
+    if email in {WELCOME_EMAIL, _LEGACY_WELCOME_EMAIL} and hmac.compare_digest(password_bytes, WELCOME_PASSWORD.encode()):
         return user_by_id(DEMO_USER)
 
     user = users().get(email)

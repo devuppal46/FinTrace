@@ -1,4 +1,4 @@
-// Feed Credit Dost: documents dropped into the chat. Drag detection, the drop
+// Feed FinTrace: documents dropped into the chat. Drag detection, the drop
 // overlay, and the two chat bubbles (the user's file, the agent's reading).
 import React, { useEffect, useRef, useState } from "react";
 import { Badge, Button, Icon, Input } from "../atom";
@@ -67,13 +67,13 @@ export function useFileDrag(onFile, disabled = false) {
   return over;
 }
 
-/** The frosted "Drop to teach Credit Dost" overlay: full screen, or inside the transcript card. */
+/** The frosted "Drop to teach FinTrace" overlay: full screen, or inside the transcript card. */
 export function DropOverlay({ inCard = false }) {
   return (
     <div className={`pd-drop${inCard ? " pd-drop--card" : ""}`} aria-hidden="true">
       <div className="pd-drop__frame">
         <span className="pd-drop__icon"><DocIcon size={inCard ? 48 : 64} /></span>
-        <div className="pd-drop__title">Drop to teach Credit Dost</div>
+        <div className="pd-drop__title">Drop to teach FinTrace</div>
         <div className="pd-drop__sub">CIBIL / Experian report, bank or card statement — PDF, TXT, CSV</div>
       </div>
     </div>
@@ -162,7 +162,7 @@ export function DocAgentBubble({ m, onRetry, onSee }) {
 
   return (
     <div className={`pd-bubble pd-bubble--agent pd-docmsg pd-docmsg--${phase}${needPw ? " pd-docmsg--pw" : ""}`}>
-      <span className="pd-bubble__who">Credit Dost</span>
+      <span className="pd-bubble__who">FinTrace</span>
 
       {phase === "running" && (
         <>

@@ -1,4 +1,4 @@
-# Paisa Dost — data map and unified schema
+# FinTrace — data map and unified schema
 
 The columns below come from the original dataset CSV headers. The default input location is `data/datasets/`.
 The data runs to 16 Oct 2026. Times are IST.

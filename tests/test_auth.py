@@ -27,3 +27,8 @@ def test_welcome_login_preserves_dataset_login(monkeypatch):
     existing_login = client.post("/api/login", json={"email": demo_user["email"], "password": auth.DEMO_PASSWORD})
     assert existing_login.status_code == 200
     assert existing_login.json() == {"user": demo_user}
+
+    client.post("/api/logout").raise_for_status()
+    previous_alias = client.post("/api/login", json={**welcome, "email": "demo@creditdost.example"})
+    assert previous_alias.status_code == 200
+    assert previous_alias.json() == {"user": demo_user}

@@ -1,4 +1,4 @@
-"""Launch Credit Dost with the original `python server.py` command."""
+"""Launch FinTrace with the original `python server.py` command."""
 
 from server.__main__ import main
 

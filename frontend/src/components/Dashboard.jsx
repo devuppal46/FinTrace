@@ -174,12 +174,12 @@ export default function Dashboard({ user, onLogout }) {
         break;
       }
       case "whatif": setWhatif(msg.result || null); if (msg.result && msg.result.source_ids) ensureSources(msg.result.source_ids); break;
-      case "control": if (msg.action === "hangup") pushNote("Credit Dost ended the call"); break;
+      case "control": if (msg.action === "hangup") pushNote("FinTrace ended the call"); break;
       case "error": pushNote(msg.message || "Error", true); break;
       case "_note": pushNote(msg.text); break;
       case "doc_ingested": {
         const d = msg.doc || {};
-        if (!(d.id && uploadedDocs.current.has(d.id))) toast(`Credit Dost read your ${docTypeInfo(d.doc_type).short}`, "success");
+        if (!(d.id && uploadedDocs.current.has(d.id))) toast(`FinTrace read your ${docTypeInfo(d.doc_type).short}`, "success");
         agentOpenRef.current = null;   // the spoken summary starts a fresh bubble
         reloadAll();
         break;
@@ -216,7 +216,7 @@ export default function Dashboard({ user, onLogout }) {
     });
     clientRef.current = client;
     setConnecting(true);
-    pushNote(path.includes("outgoing") ? "Credit Dost is calling you" : "Call started");
+    pushNote(path.includes("outgoing") ? "FinTrace is calling you" : "Call started");
     try {
       await client.start(path);
       if (clientRef.current === client) setInCall(true);
@@ -256,10 +256,10 @@ export default function Dashboard({ user, onLogout }) {
     } catch (err) { if (!handleAuth(err)) toast(`Check failed: ${err.message}`, "error"); }
     finally { setChecking(false); }
   };
-  // Demo trigger: make Credit Dost "call" now or in a few seconds (simulated low balance, same rule).
+  // Demo trigger: make FinTrace "call" now or in a few seconds (simulated low balance, same rule).
   const [ringIn, setRingIn] = useState(0);
   const ring = (delay = 0) => {
-    if (inCall) { toast("Hang up first, then Credit Dost can call you.", "info"); return; }
+    if (inCall) { toast("Hang up first, then FinTrace can call you.", "info"); return; }
     if (!delay) { checkDeadlines(true); return; }
     setRingIn(delay);
   };
@@ -374,7 +374,7 @@ export default function Dashboard({ user, onLogout }) {
   ];
   const TITLES = {
     overview: [`Namaste, ${firstName}`, dash ? `Your money at a glance · data as of ${fmtDate(dash.as_of)}` : "Loading your money…"],
-    talk: ["Talk to Credit Dost", "Ask in Hindi, Hinglish or English. Every number comes with its source."],
+    talk: ["Talk to FinTrace", "Ask in Hindi, Hinglish or English. Every number comes with its source."],
     dues: ["Dues & reminders", "What's due, what's late, and reminders you set by voice."],
     insights: ["Insights", "Ranked by rupee impact, each backed by your own messages."],
     evidence: ["Evidence & graph", "The SMS, emails and records behind every number."],
@@ -445,7 +445,7 @@ export default function Dashboard({ user, onLogout }) {
     <Card className="pd-deadline">
       <div className="pd-deadline__text">
         <div className="pd-deadline__title"><Icon name="alert-triangle" size={18} /> Deadline check</div>
-        <p className="pd-dim pd-sm">Credit Dost calls you when a bill is due within 2 days and your balance is lower than the amount.</p>
+        <p className="pd-dim pd-sm">FinTrace calls you when a bill is due within 2 days and your balance is lower than the amount.</p>
         <label className="pd-sim">
           <Switch checked={simLow} onChange={(e) => setSimLow(e.target.checked)} aria-label="Simulate low balance" />
           <span className="pd-sm">Simulate low balance <span className="pd-dim pd-xs">(₹100, demo)</span></span>
@@ -460,7 +460,7 @@ export default function Dashboard({ user, onLogout }) {
   return (
     <div className="pd-layout">
       <aside className="pd-side at-sidebar">
-        <div className="pd-side__brand"><span className="pd-brand__dot" />Credit Dost</div>
+        <div className="pd-side__brand"><span className="pd-brand__dot" />FinTrace</div>
         {(mode.mockRest || mode.partial) && <Badge tone="ochre" dot className="pd-mode">{mode.mockWs ? "Mock mode" : "Mock data"}</Badge>}
         <nav className="pd-side__nav">
           {NAV.map((n) => (
@@ -473,7 +473,7 @@ export default function Dashboard({ user, onLogout }) {
           ))}
         </nav>
         <div className="pd-demo">
-          <div className="at-label">Demo · Credit Dost calls you</div>
+          <div className="at-label">Demo · FinTrace calls you</div>
           <div className="pd-demo__row">
             <Button variant="accent" size="sm" onClick={() => ring(0)} disabled={inCall || checking}><Icon name="phone" size={14} /> Ring me now</Button>
             <Button variant="ghost" size="sm" onClick={() => (ringIn ? setRingIn(0) : ring(10))} disabled={inCall}>

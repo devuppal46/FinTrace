@@ -1,4 +1,4 @@
-"""Credit Dost server: REST for the dashboard + /ws voice call.
+"""FinTrace server: REST for the dashboard + /ws voice call.
 
     python -m server            # http://127.0.0.1:8000
 
@@ -46,7 +46,7 @@ async def lifespan(app: FastAPI):
     yield
 
 
-app = FastAPI(title="Credit Dost", lifespan=lifespan)
+app = FastAPI(title="FinTrace", lifespan=lifespan)
 
 
 def _user(request) -> str | None:

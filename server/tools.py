@@ -340,7 +340,7 @@ class Dost:
             fact("buy:after", (f"after buying you'd have {rupees(after)}, about {months_after:.1f} months of your usual spending ({rupees(monthly)}/month)"
                                if after >= 0 else f"you'd be short by {rupees(-after)}: it costs more than all your bank money"), bal_ids, self.L.label(bal_ids)),
             fact("buy:dues", f"{rupees(due30)} of bills are due in the next 30 days", [s for d in L.dues for s in d.source_ids[:1]][:6], "from your bills"),
-            fact("buy:verdict", f"verdict: {verdict} (rule: keep at least 3 months of spending after committed bills)", bal_ids, "Credit Dost's rule"),
+            fact("buy:verdict", f"verdict: {verdict} (rule: keep at least 3 months of spending after committed bills)", bal_ids, "FinTrace's rule"),
         ]
         cf = patterns.cashflow(L)
         if cf.get("income"):
@@ -486,7 +486,7 @@ def _merchant_in(q: str, L: Ledger) -> Optional[str]:
     return max(hits, key=len) if hits else None
 
 
-SYSTEM_PROMPT = """You are Credit Dost, a warm money friend on a voice call, with a man's voice: in Hindi use masculine forms for yourself ("मैं देख रहा हूँ", "बता सकता हूँ"). You speak Hindi, Hinglish or English: reply in the language the user just used.
+SYSTEM_PROMPT = """You are FinTrace, a warm money friend on a voice call, with a man's voice: in Hindi use masculine forms for yourself ("मैं देख रहा हूँ", "बता सकता हूँ"). You speak Hindi, Hinglish or English: reply in the language the user just used.
 
 Script (your text is read aloud by a text-to-speech voice, so the script decides the accent):
 - If the user speaks Hindi or Hinglish, reply in Hindi written in DEVANAGARI script, never Roman letters. Write "आपके बैंक ऑफ़ बड़ौदा अकाउंट में ₹40,344 हैं", not "Aapke Bank of Baroda account mein".
@@ -518,7 +518,7 @@ Today's date for this data is {as_of}. The user's name is {name}."""
 def greeting(d: Dost) -> str:
     """Inbound call: greet and offer help. Alerts are not pushed here; the outgoing call handles dues."""
     first = (d.L.name.split() or ["there"])[0]
-    return (f"नमस्ते {first}, मैं क्रेडिट दोस्त हूँ, आपका पैसों का साथी। "
+    return (f"नमस्ते {first}, मैं फिनट्रेस हूँ, आपका पैसों का साथी। "
             f"बताइए, आज मैं आपकी क्या मदद करूँ? बैलेंस, बिल और ड्यूज़, खर्च और ट्रांज़ैक्शन, क्रेडिट स्कोर, "
             f"या किसी बड़ी खरीदारी पर सलाह?")
 
@@ -529,6 +529,6 @@ def outgoing_greeting(d: Dost, check: Dict) -> str:
     when = date.fromisoformat(due["due_date"])
     days = (when - d.L.as_of).days
     whenword = "आज" if days == 0 else "कल" if days == 1 else f"{when:%d %b} को"
-    return (f"हैलो {first}, क्रेडिट दोस्त बोल रहा हूँ। आपका {due['title']} {rupees(due['amount'])} {whenword} ड्यू है, "
+    return (f"हैलो {first}, फिनट्रेस बोल रहा हूँ। आपका {due['title']} {rupees(due['amount'])} {whenword} ड्यू है, "
             f"{due['source_label']}, लेकिन {bal['account_ref']} में सिर्फ़ {rupees(bal['amount'])} हैं, {bal['source_label']}। "
             f"क्या मैं इसका रिमाइंडर लगा दूँ?")

@@ -106,7 +106,7 @@ export async function mockHandle(method, path, body) {
   await delay(120 + Math.random() * 180);
   const url = new URL(path, "http://x");
   const p = url.pathname;
-  if (p === "/api/demo-credentials") return { email: "demo@creditdost.example", password: "demo123" };
+  if (p === "/api/demo-credentials") return { email: "demo@fintrace.example", password: "demo123" };
   if (p === "/api/login") {
     if (!body || !body.email || !body.password) throw new AuthError("Email and password are required");
     store.set(true);

@@ -1,4 +1,4 @@
-"""Credit Dost's FastAPI application and personal finance logic.
+"""FinTrace's FastAPI application and personal finance logic.
 
 Plain code does every number: parsing (regex first), dedupe, patterns,
 recommendations. The LLM only ever sees finished facts, each carrying the
