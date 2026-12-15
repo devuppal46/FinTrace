@@ -19,11 +19,11 @@ import uuid
 from datetime import date, datetime
 from typing import Dict, List, Optional
 
-from paisadost.config import STORE_DIR
-from paisadost.loader import Card
-from paisadost.models import Balance, Due, Source
-from paisadost.sources import IST
-from paisadost.textparse import parse_date
+from server.config import STORE_DIR
+from server.loader import Card
+from server.models import Balance, Due, Source
+from server.sources import IST
+from server.textparse import parse_date
 
 MODEL = "gemini-3.8-flash"
 DOC_LABEL = {"cibil_report": "credit report", "bank_statement": "bank statement", "card_statement": "card statement", "other": "document"}
@@ -79,7 +79,7 @@ def extract_text(path, name: str, password: Optional[str]) -> (str, int):
 
 def _llm(text: str) -> Dict:
     from openai import OpenAI
-    from cascadevoice.defaults import load_keys, GEMINI_BASE_URL
+    from voice_ai.defaults import load_keys, GEMINI_BASE_URL
     client = OpenAI(api_key=load_keys().gemini, base_url=GEMINI_BASE_URL)
     r = client.chat.completions.create(model=MODEL, temperature=0, response_format={"type": "json_object"},
                                        messages=[{"role": "system", "content": PROMPT},
@@ -184,7 +184,7 @@ def _facts(x: Dict, text: str, as_of: date) -> List[Dict]:
         tail = re.sub(r"\D", "", str(a.get("account_ref") or ""))[-4:]
         limit, out = _num(a.get("limit"), digits), _num(a.get("outstanding"), digits)
         if a.get("type") == "credit_card" and (limit or out is not None):
-            from paisadost.parse_sms import _BANKS
+            from server.parse_sms import _BANKS
             short = next((name for key, name in _BANKS if key in lender.lower()), lender.split()[0])
             ref = f"{short} card XX{tail}" if tail else f"{short} card"
             parts = [f"limit ₹{limit:,.0f}" if limit else "", f"owed ₹{out:,.0f}" if out is not None else ""]
@@ -216,7 +216,7 @@ def _facts(x: Dict, text: str, as_of: date) -> List[Dict]:
 
 
 def ingest(dost, data: bytes, name: str, password: Optional[str]) -> Dict:
-    from paisadost import patterns, recommend
+    from server import patterns, recommend
     did = uuid.uuid4().hex[:10]
     folder = STORE_DIR / dost.user_id / "docs"
     folder.mkdir(parents=True, exist_ok=True)
@@ -248,7 +248,7 @@ def ingest(dost, data: bytes, name: str, password: Optional[str]) -> Dict:
 
 
 def _snapshot(dost) -> Dict:
-    from paisadost import recommend
+    from server import recommend
     L, P = dost.L, dost.P
     util = P["card_utilisation"][-1]["utilisation_pct"] if P["card_utilisation"] and P["card_utilisation"][-1]["card"].startswith("ALL") else None
     cr = getattr(L, "credit_report", None)

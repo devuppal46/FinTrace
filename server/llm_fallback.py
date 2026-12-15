@@ -13,10 +13,10 @@ import logging
 import re
 from typing import Dict, List, Optional, Tuple
 
-from paisadost.config import STORE_DIR
-from paisadost.models import Due, Source, Txn
-from paisadost.parse_sms import PROMO
-from paisadost.textparse import categorize, normalize_merchant, parse_date
+from server.config import STORE_DIR
+from server.models import Due, Source, Txn
+from server.parse_sms import PROMO
+from server.textparse import categorize, normalize_merchant, parse_date
 
 logger = logging.getLogger(__name__)
 MODEL = "gemini-3.8-flash"
@@ -41,7 +41,7 @@ def label(user_id: str, sources: List[Source]) -> Dict[str, dict]:
     if todo:
         try:
             from openai import OpenAI
-            from cascadevoice.defaults import load_keys, GEMINI_BASE_URL
+            from voice_ai.defaults import load_keys, GEMINI_BASE_URL
             client = OpenAI(api_key=load_keys().gemini, base_url=GEMINI_BASE_URL)
             for i in range(0, len(todo), 25):
                 batch = todo[i:i + 25]

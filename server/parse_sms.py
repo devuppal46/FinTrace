@@ -10,8 +10,8 @@ from __future__ import annotations
 import re
 from typing import List, Optional, Tuple
 
-from paisadost.models import Balance, CardObs, Due, Source, Txn
-from paisadost.textparse import AMOUNT, DATE, categorize, money, normalize_merchant, parse_date
+from server.models import Balance, CardObs, Due, Source, Txn
+from server.textparse import AMOUNT, DATE, categorize, money, normalize_merchant, parse_date
 
 I = re.I
 _LAST4 = re.compile(r"(?:a/c|acct|account|a/c no\.?)\s*(?:no\.?\s*)?[x*.\s]*?(\d{3,6})\b", I)

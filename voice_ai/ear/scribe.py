@@ -28,8 +28,8 @@ import time
 from dataclasses import dataclass, field
 from typing import Optional
 
-from cascadevoice import defaults as d
-from cascadevoice import elevenlabs
+from voice_ai import defaults as d
+from voice_ai import elevenlabs
 
 logger = logging.getLogger(__name__)
 

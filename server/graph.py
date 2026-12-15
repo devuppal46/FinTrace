@@ -19,8 +19,8 @@ import sqlite3
 from contextlib import closing
 from typing import Dict, Iterable, List, Optional
 
-from paisadost.config import STORE_DIR
-from paisadost.loader import Ledger
+from server.config import STORE_DIR
+from server.loader import Ledger
 
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS nodes (id TEXT PRIMARY KEY, type TEXT NOT NULL, label TEXT, props TEXT);

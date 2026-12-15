@@ -5,8 +5,8 @@ from __future__ import annotations
 import numpy as np
 import pytest
 
-from cascadevoice.audio.vad import FRAME_SIZE_BYTES, VADEvent, VADProcessor
-from cascadevoice.audio.vad_engines import DEFAULT_MODEL_PATH, EnergyClassifier, create_classifier
+from voice_ai.audio.vad import FRAME_SIZE_BYTES, VADEvent, VADProcessor
+from voice_ai.audio.vad_engines import DEFAULT_MODEL_PATH, EnergyClassifier, create_classifier
 
 SR = 16000
 

@@ -8,7 +8,7 @@ from datetime import timedelta
 
 import pytest
 
-from paisadost.config import DATA_DIR
+from server.config import DATA_DIR
 
 pytestmark = pytest.mark.skipif(not (DATA_DIR / "sms" / "sms.csv").exists(), reason="dataset not present")
 
@@ -17,7 +17,7 @@ LOKESH = "1749913629362473"
 
 @pytest.fixture(scope="module")
 def dost():
-    from paisadost.tools import Dost
+    from server.tools import Dost
     return Dost.for_user(LOKESH)
 
 
@@ -39,8 +39,8 @@ def test_2_balance_with_source_label(dost):
 
 
 def test_3_barge_in_is_built_in():
-    # The interruption path is cascadevoice's; its own tests cover cancel-on-barge-in.
-    from cascadevoice import defaults as d
+    # The interruption path is voice_ai's; its own tests cover cancel-on-barge-in.
+    from voice_ai import defaults as d
     assert d.BARGE_IN_HARD_MS > 0
 
 
@@ -82,21 +82,21 @@ def test_7_outgoing_call_rule(dost):
 
 
 def test_forecast_projects_known_money_only(dost):
-    from paisadost import patterns
+    from server import patterns
     fc = patterns.forecast(dost.L)
     assert fc["series"] and fc["lowest"]["balance"] <= fc["start_balance"]
     assert all(e["source_ids"] for p in fc["series"] for e in p["events"])
 
 
 def test_score_coach_steps_are_sized_from_data(dost):
-    from paisadost import recommend
+    from server import recommend
     c = recommend.score_coach(dost.L, dost.P)
     assert c["steps"] and all(st["source_ids"] for st in c["steps"])
 
 
 def test_dispute_draft_quotes_both_messages():
-    from paisadost.tools import Dost
-    from paisadost import recommend
+    from server.tools import Dost
+    from server import recommend
     d = Dost.for_user("1750577443897920")   # the double-charge persona (Jio, 8 Aug)
     dup = d.P["duplicates"][0]
     draft = recommend.dispute_draft(d.L, dup)
@@ -105,7 +105,7 @@ def test_dispute_draft_quotes_both_messages():
 
 def test_document_ingest_verifies_numbers(dost, tmp_path, monkeypatch):
     from pathlib import Path
-    from paisadost import documents
+    from server import documents
     monkeypatch.setattr(documents, "STORE_DIR", tmp_path)
     monkeypatch.setattr(documents, "_llm", lambda text: {"doc_type": "cibil_report", "credit_score": "712", "accounts": [
         {"lender": "YES BANK", "type": "credit_card", "account_ref": "XXXX9269", "limit": "60,000", "outstanding": "99,999"}]})

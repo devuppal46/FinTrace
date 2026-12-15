@@ -7,14 +7,14 @@ from types import SimpleNamespace
 
 import pytest
 
-from cascadevoice.audio.codecs import pcm16_to_wav, rms_energy
-from cascadevoice.cache import AudioCache
-from cascadevoice.defaults import MissingKeyError, load_keys
-from cascadevoice.language import detect_local
-from cascadevoice.llm import Conversation, OpenAILLM, TextDelta, ToolCall
-from cascadevoice.playback import PlaybackClock
-from cascadevoice.text import SentenceBuffer, is_backchannel, is_noise_transcript
-from cascadevoice.turns import Verdict, assess, strip_events
+from voice_ai.audio.codecs import pcm16_to_wav, rms_energy
+from voice_ai.cache import AudioCache
+from voice_ai.defaults import MissingKeyError, load_keys
+from voice_ai.language import detect_local
+from voice_ai.llm import Conversation, OpenAILLM, TextDelta, ToolCall
+from voice_ai.playback import PlaybackClock
+from voice_ai.text import SentenceBuffer, is_backchannel, is_noise_transcript
+from voice_ai.turns import Verdict, assess, strip_events
 from tests.fakes import FakeClock
 
 

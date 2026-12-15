@@ -10,8 +10,8 @@ from __future__ import annotations
 import logging
 from typing import Any
 
-from cascadevoice import defaults as d
-from cascadevoice.events import AudioBeginEvent, AudioEndEvent, ControlEvent, Event
+from voice_ai import defaults as d
+from voice_ai.events import AudioBeginEvent, AudioEndEvent, ControlEvent, Event
 
 logger = logging.getLogger(__name__)
 

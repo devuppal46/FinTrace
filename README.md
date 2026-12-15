@@ -26,7 +26,7 @@ Built for the **Voice AI x Finance buildathon**.
 9. [Insights, health score and the paydown plan](#insights-health-score-and-the-paydown-plan)
 10. [API](#api)
 11. [The UI](#the-ui)
-12. [Voice layer (cascadevoice)](#voice-layer-cascadevoice)
+12. [Voice layer (voice_ai)](#voice-layer-voice_ai)
 13. [Setup and run](#setup-and-run)
 14. [Done-when checklist](#done-when-checklist)
 15. [Known limitations](#known-limitations)
@@ -53,12 +53,12 @@ Built for the **Voice AI x Finance buildathon**.
 
 | Feature | What it does | Where |
 |---|---|---|
-| Trilingual voice call | Hindi, Hinglish or English. The reply follows the user's language. Hindi replies are written in **Devanagari** so the TTS accent is right, and the persona uses feminine Hindi forms ("मैं देख रही हूँ"). | `paisadost/tools.py` `SYSTEM_PROMPT`, `cascadevoice/` |
+| Trilingual voice call | Hindi, Hinglish or English. The reply follows the user's language. Hindi replies are written in **Devanagari** so the TTS accent is right, and the persona uses feminine Hindi forms ("मैं देख रही हूँ"). | `server/tools.py` `SYSTEM_PROMPT`, `voice_ai/` |
 | Cited answers | Every number carries `source_ids` and a label such as "from your Bank of Baroda SMS on 25 Sep". The agent says it after the number. | `tools.py` `fact()`, `models.Source.label` |
-| Barge-in | Interrupting mid-sentence stops the TTS. The history keeps only what the user actually heard, and the agent answers the new question. | `cascadevoice/session.py` |
+| Barge-in | Interrupting mid-sentence stops the TTS. The history keeps only what the user actually heard, and the agent answers the new question. | `voice_ai/session.py` |
 | Live evidence glow | Cited rows pin to the top of the Evidence panel and glow for 12 s. Graph nodes light up too. | `EvidencePanel.jsx`, `GraphView.jsx`, `Dashboard.jsx` (`GLOW_MS`) |
-| Money graph | A force-directed graph (d3-force physics, hand-drawn SVG) of User → accounts/cards → txns/dues → merchants and sources, stored per user in SQLite. | `paisadost/graph.py`, `GraphView.jsx` |
-| Ranked insights | One line per pattern, ranked by rupee impact. Late dues always come first. | `paisadost/recommend.py` `insights()` |
+| Money graph | A force-directed graph (d3-force physics, hand-drawn SVG) of User → accounts/cards → txns/dues → merchants and sources, stored per user in SQLite. | `server/graph.py`, `GraphView.jsx` |
+| Ranked insights | One line per pattern, ranked by rupee impact. Late dues always come first. | `server/recommend.py` `insights()` |
 | Credit insight | Which card to pay first and the monthly interest it costs, plus a warning when the credit report was checked 3 or more times in 90 days (from CIBIL/Experian/CRIF "report checked by" SMS). | `recommend.py`, `parse_sms.enquiry()` |
 | What-if prepay | "Agar 20 hazaar prepay karun?" returns pay per card, utilisation before → after, and interest saved per month. A what-if card appears in the UI. | `recommend.what_if_prepay()`, `card_paydown_plan()` |
 | Money health score /100 | Five parts, each with its own sources. Clicking a part shows its evidence. | `recommend.health_score()`, `HealthRing.jsx` |
@@ -66,7 +66,7 @@ Built for the **Voice AI x Finance buildathon**.
 | Outgoing deadline call | "Check deadlines" fires an incoming-call screen (with a ring tone) only under the 2-day / low-balance rule. The agent speaks first with the alert and its sources. | `tools.Dost.deadline_check()`, `outgoing_greeting()`, `IncomingCall.jsx` |
 | Simulate low balance | A clearly labelled demo switch, "Simulate low balance (₹100, demo)". No real user meets the call rule, so it lets the call fire. The rule itself is unchanged, and the call screen shows a "simulated" badge. | `Dashboard.jsx`, `?simulate_balance=100` |
 | Text fallback | A live transcript is always on screen, with a text box you can type into during a call instead of speaking. | `Transcript.jsx`, `user_text` WS message |
-| Basic auth + personas | Sign in with any of the 24 dataset emails and the shared `DEMO_PASSWORD`, using an HMAC-signed cookie. A sidebar switcher moves between 7 demo personas. | `paisadost/auth.py`, `server.py` `PERSONAS` |
+| Basic auth + personas | Sign in with any of the 24 dataset emails and the shared `DEMO_PASSWORD`, using an HMAC-signed cookie. A sidebar switcher moves between 7 demo personas. | `server/auth.py`, `server/app.py` `PERSONAS` |
 | Mock mode | `?mock=1`, or an unreachable backend, makes the UI run on mock data with a simulated call. The UI shows a "Mock mode" badge. | `frontend/src/lib/api.js`, `mock*.js` |
 
 ---
@@ -82,20 +82,20 @@ flowchart LR
     EV["Evidence panel + graph<br/>glow on source_ids"]
   end
 
-  subgraph Server["server.py · FastAPI"]
+  subgraph Server["server/app.py · FastAPI"]
     REST["REST /api/*<br/>login, dashboard, sources, graph,<br/>reminders, check-deadlines"]
     WS["/ws<br/>one VoiceSession per call"]
     AUTH["auth.py<br/>HMAC-signed cookie"]
   end
 
-  subgraph Voice["cascadevoice/"]
+  subgraph Voice["voice_ai/"]
     VAD["Silero VAD<br/>(webrtcvad fallback)"]
     STT["STT: OpenAI gpt-transcribe<br/>(or ElevenLabs Scribe realtime)"]
     LLM["OpenAI gpt-4o<br/>streamed, tool calls"]
     TTS["ElevenLabs Flash v2.5<br/>voice: Zara"]
   end
 
-  subgraph Finance["paisadost/ · all maths"]
+  subgraph Finance["server/ · all maths"]
     DOST["Dost (per user)<br/>tools + Facts"]
     LED["Ledger<br/>txns · dues · balances · cards"]
     PAT["patterns.py"]
@@ -120,7 +120,7 @@ flowchart LR
   LED -.-> OAI4M
 ```
 
-* **One `Dost` per user** (`paisadost/tools.py`) holds the ledger, the patterns, the graph and the reminders, and is cached in-process. At startup, `server.py` warms the cache for every demo persona.
+* **One `Dost` per user** (`server/tools.py`) holds the ledger, the patterns, the graph and the reminders, and is cached in-process. At startup, `server/app.py` warms the cache for every demo persona.
 * The ledger is pickled to `data/<user>/ledger-v7-<AS_OF>.pkl`, so the dataset is parsed once per user.
 * The WebSocket gives the `Dost` a `notify` callback. Tools push UI events (`evidence`, `insights`, `reminder`, `whatif`) down the same socket as the audio.
 
@@ -279,7 +279,7 @@ sequenceDiagram
   autonumber
   actor U as User
   participant B as Browser (voice.js)
-  participant WS as server.py /ws
+  participant WS as server/app.py /ws
   participant VS as VoiceSession
   participant STT as OpenAI gpt-transcribe
   participant LLM as OpenAI gpt-4o
@@ -321,7 +321,7 @@ sequenceDiagram
   autonumber
   actor U as User
   participant UI as Dashboard (Dues & reminders)
-  participant API as server.py REST
+  participant API as server/app.py REST
   participant D as Dost
   participant IC as IncomingCall modal
   participant WS as /ws?mode=outgoing
@@ -355,7 +355,7 @@ sequenceDiagram
 
 ## Voice tools
 
-The four tools are registered in `Dost.tools()` (`paisadost/tools.py`). Each returns `Fact`s, and none lets the LLM do arithmetic. `cascadevoice` adds a fifth, built-in `end_call` tool.
+The four tools are registered in `Dost.tools()` (`server/tools.py`). Each returns `Fact`s, and none lets the LLM do arithmetic. `voice_ai` adds a fifth, built-in `end_call` tool.
 
 | Tool | Arguments | Returns | UI event |
 |---|---|---|---|
@@ -383,7 +383,7 @@ The four tools are registered in `Dost.tools()` (`paisadost/tools.py`). Each ret
 
 ## Insights, health score and the paydown plan
 
-All in `paisadost/recommend.py`, on top of `paisadost/patterns.py`.
+All in `server/recommend.py`, on top of `server/patterns.py`.
 
 ### Insights (ranked by rupee impact; late dues always first)
 
@@ -478,9 +478,9 @@ React 18 + Vite, built on the **AtomUI** design system with the **emerald** pigm
 
 ---
 
-## Voice layer (cascadevoice)
+## Voice layer (voice_ai)
 
-This is the existing full-duplex voice layer, reused unchanged except for its configuration in `cascadevoice/defaults.py`. Credit Dost plugs into it through `VoiceSession(transport, system_prompt, greeting, tools=[Tool(...)])`.
+This is the existing full-duplex voice layer, reused unchanged except for its configuration in `voice_ai/defaults.py`. Credit Dost plugs into it through `VoiceSession(transport, system_prompt, greeting, tools=[Tool(...)])`.
 
 | Stage | Choice | Notes |
 |---|---|---|
@@ -517,7 +517,7 @@ pip install -e ".[dev]"
 cd frontend && npm install && npm run build && cd ..
 
 # 5. Run
-python server.py          # → open http://127.0.0.1:8000
+python -m server          # → open http://127.0.0.1:8000
 
 # Tests
 python -m pytest
@@ -561,21 +561,19 @@ python -m pytest
 
 ### `pyproject.toml`
 
-* It already lists every runtime dependency the finance layer uses (`openai`, `numpy`, `fastapi`, `uvicorn`, `pydantic`, …). `paisadost` needs nothing beyond the standard library and `openai`.
-* `[tool.setuptools.packages.find]` only includes `cascadevoice*`, so `paisadost` isn't installed as a package. It imports fine when you run from the project root (as `server.py` and `pytest` do).
-* The project metadata still uses the name `cascadevoice`.
+The `voice-ai` distribution installs the `voice_ai` voice engine and the `server` application package.
 
 ---
 
 ## Done-when checklist
 
-Run `python -m pytest tests/test_paisadost.py -v`. These checks require the raw dataset and are skipped when `sms/sms.csv` is missing from the dataset folder.
+Run `python -m pytest tests/test_finance.py -v`. These checks require the raw dataset and are skipped when `sms/sms.csv` is missing from the dataset folder.
 
 | # | Behavior | How it's met | Test |
 |---|---|---|---|
 | 1 | `get_insights` returns ≥3 ranked insights, each with `source_ids` | `recommend.insights()` ranks by `impact_inr`, late dues first, and every `Insight` carries `source_ids` + `source_label` | `test_1_get_insights_ranked_with_sources` |
 | 2 | "Balance kitna hai?" returns balance with a source label | The `balance` intent regex matches Hinglish and Devanagari. One Fact per account, cited "from your … SMS on …" | `test_2_balance_with_source_label` |
-| 3 | Interrupting mid-sentence stops the agent and it answers the new question | cascadevoice barge-in (`BARGE_IN_HARD_MS = 450`), cancel + heard-only history, plus a "Stop talking" button (`interrupt`) | `test_3_barge_in_is_built_in`; behaviour covered in `tests/test_session.py` (e.g. `test_sustained_speech_over_the_agent_interrupts`, `test_a_cut_reply_is_recorded_only_as_far_as_it_was_heard`) |
+| 3 | Interrupting mid-sentence stops the agent and it answers the new question | voice_ai barge-in (`BARGE_IN_HARD_MS = 450`), cancel + heard-only history, plus a "Stop talking" button (`interrupt`) | `test_3_barge_in_is_built_in`; behaviour covered in `tests/test_session.py` (e.g. `test_sustained_speech_over_the_agent_interrupts`, `test_a_cut_reply_is_recorded_only_as_far_as_it_was_heard`) |
 | 4 | "Agar 20 hazaar prepay karun?" returns new utilisation and interest saved | `what_if_prepay` → `card_paydown_plan` (avalanche by APR, 30% target) → `whatif:util` and `whatif:saved` Facts + a what-if card | `test_4_what_if_prepay_returns_utilisation_and_interest` |
 | 5 | "Reminder laga do" shows a reminder card after voice confirm | `set_reminder` returns `not_set` until `confirmed=true`; then it saves and pushes a `reminder` event → the card slides in | `test_5_reminder_needs_confirmation_then_creates_card` |
 | 6 | A duplicate across SMS and statement merges into one fact with 2 source ids | `dedupe.merge_txns` on amount · date ±1 day · fuzzy merchant; e.g. the ₹101 Bank of Baroda SMS + Razorpay email → one txn, 2 source ids | `test_6_duplicate_across_sms_and_email_merges` |
@@ -609,8 +607,10 @@ The full suite (`python -m pytest`) also runs the voice-layer tests offline, wit
 
 ```
 .
-├── server.py                 FastAPI: REST routes, /ws call, demo personas
-├── paisadost/                finance logic, plain Python (all the maths)
+├── server.py                  compatibility launcher for `python server.py`
+├── server/                    FastAPI application and finance logic
+│   ├── __main__.py           launcher for `python -m server`
+│   ├── app.py                REST routes, /ws call, demo personas
 │   ├── config.py             DATA_DIR, STORE_DIR, AS_OF, DEMO_USER
 │   ├── sources.py            CSV readers for sms.csv / emails.csv / users_data.csv
 │   ├── textparse.py          amount/date regex, merchant normalising, categories
@@ -626,14 +626,14 @@ The full suite (`python -m pytest`) also runs the voice-layer tests offline, wit
 │   ├── tools.py              P4/P6: Dost, tools, system prompt, greetings, deadline rule
 │   ├── models.py             Source, Txn, Due, Balance, CardObs
 │   └── auth.py               email + DEMO_PASSWORD, HMAC-signed cookie
-├── cascadevoice/             voice layer: VAD, STT, LLM, TTS, barge-in (defaults.py)
+├── voice_ai/                  voice layer: VAD, STT, LLM, TTS, and interruptions
 ├── frontend/                 React + Vite + AtomUI (emerald)
 │   └── src/
 │       ├── components/       Dashboard, EvidencePanel, GraphView, HealthRing,
 │       │                     IncomingCall, Panels, Transcript, Login, …
 │       ├── lib/              voice.js (mic/playback/WS), api.js, mock*.js
 │       └── atom/             AtomUI components + tokens
-├── tests/                    test_paisadost.py (7 done-when checks) + voice-layer tests
+├── tests/                    test_finance.py (7 done-when checks) + voice-layer tests
 ├── scripts/latency_harness.py
 ├── models/silero_vad.onnx
 ├── data/

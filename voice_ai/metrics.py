@@ -5,7 +5,7 @@ from __future__ import annotations
 import logging
 from dataclasses import dataclass
 
-from cascadevoice.events import MetricsEvent
+from voice_ai.events import MetricsEvent
 
 logger = logging.getLogger(__name__)
 

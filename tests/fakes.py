@@ -6,10 +6,10 @@ import asyncio
 import time
 from typing import List, Optional
 
-from cascadevoice.audio.vad import VADEvent, VADResult
-from cascadevoice.ear.scribe import Transcription
-from cascadevoice.llm import TextDelta, ToolCall
-from cascadevoice.transport import Transport
+from voice_ai.audio.vad import VADEvent, VADResult
+from voice_ai.ear.scribe import Transcription
+from voice_ai.llm import TextDelta, ToolCall
+from voice_ai.transport import Transport
 
 RATE = 16000
 

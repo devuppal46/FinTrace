@@ -10,7 +10,7 @@ from __future__ import annotations
 from difflib import SequenceMatcher
 from typing import List
 
-from paisadost.models import Due, Txn
+from server.models import Due, Txn
 
 FUZZY = 0.8
 

@@ -10,9 +10,9 @@ from dataclasses import dataclass, field
 from datetime import date, datetime, timedelta
 from typing import Dict, List
 
-from paisadost.models import Due, Source, Txn
-from paisadost.sources import IST, read_rows, read_user_rows
-from paisadost.textparse import money
+from server.models import Due, Source, Txn
+from server.sources import IST, read_rows, read_user_rows
+from server.textparse import money
 
 
 @dataclass

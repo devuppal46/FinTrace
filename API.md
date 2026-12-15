@@ -1,6 +1,6 @@
 # Paisa Dost — API contract (backend ⇄ frontend)
 
-Served by `server.py` (FastAPI) on `http://127.0.0.1:8000`. The built frontend (`frontend/dist`) is served at `/`.
+Run `python -m server` to serve the FastAPI app in `server/app.py` on `http://127.0.0.1:8000`. The built frontend (`frontend/dist`) is served at `/`.
 In dev, Vite runs on `:5173` and proxies `/api` and `/ws` to `:8000`.
 Auth is a signed session cookie. Every `/api/*` route except `/api/login` returns 401 without it.
 

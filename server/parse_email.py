@@ -9,8 +9,8 @@ from __future__ import annotations
 import re
 from typing import List, Tuple
 
-from paisadost.models import CardObs, Due, Source, Txn
-from paisadost.textparse import AMOUNT, DATE, categorize, money, normalize_merchant, parse_date
+from server.models import CardObs, Due, Source, Txn
+from server.textparse import AMOUNT, DATE, categorize, money, normalize_merchant, parse_date
 
 I = re.I
 _SUBJECT = re.compile(r"bill|statement|due|premium|payment reminder|renew", I)

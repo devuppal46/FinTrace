@@ -12,8 +12,8 @@ import re
 from datetime import datetime, timedelta, timezone
 from typing import Dict, Iterator, List
 
-from paisadost.config import DATA_DIR
-from paisadost.models import Source
+from server.config import DATA_DIR
+from server.models import Source
 
 csv.field_size_limit(10**9)
 IST = timezone(timedelta(hours=5, minutes=30))

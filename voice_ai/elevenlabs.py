@@ -13,8 +13,8 @@ from typing import AsyncIterator, Dict, Optional, Tuple
 
 import httpx
 
-from cascadevoice import defaults as d
-from cascadevoice.audio.codecs import pcm16_to_wav
+from voice_ai import defaults as d
+from voice_ai.audio.codecs import pcm16_to_wav
 
 logger = logging.getLogger(__name__)
 
@@ -103,7 +103,7 @@ class ElevenLabsTTS:
     def _payload(self, text: str, language: str) -> dict:
         # Hindi: amounts and numbers become Hindi words (the screen keeps the digits);
         # elsewhere the TTS's own normaliser reads numbers out.
-        from cascadevoice.numbers_hi import speak_numbers_hindi
+        from voice_ai.numbers_hi import speak_numbers_hindi
         payload: dict = {"text": speak_numbers_hindi(text.strip()), "model_id": self.model,
                          "voice_settings": dict(d.TTS_VOICE_SETTINGS), "apply_text_normalization": "on"}
         if self.model in ("eleven_flash_v2_5", "eleven_turbo_v2_5") and language:
@@ -182,7 +182,7 @@ class ScribeBatch:
         self.model = model
 
     async def transcribe(self, pcm16: bytes, *, language: str):
-        from cascadevoice.ear.scribe import Transcription
+        from voice_ai.ear.scribe import Transcription
 
         if len(pcm16) < 300:
             return None
@@ -217,7 +217,7 @@ class OpenAIBatch:
         self.model = model
 
     async def transcribe(self, pcm16: bytes, *, language: str):
-        from cascadevoice.ear.scribe import Transcription
+        from voice_ai.ear.scribe import Transcription
 
         if len(pcm16) < 300:
             return None

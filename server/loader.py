@@ -4,7 +4,7 @@
     ledger.txns, ledger.dues, ledger.balances, ledger.cards, ledger.sources
 
 Regex does the parsing; SMS that read like money but match no rule are
-kept in ``ledger.leftovers`` (``paisadost.llm_fallback`` can label them).
+kept in ``ledger.leftovers`` (``server.llm_fallback`` can label them).
 The result is cached per user under ``data/``.
 """
 
@@ -16,12 +16,12 @@ from dataclasses import dataclass, field
 from datetime import date, timedelta
 from typing import Dict, List, Optional
 
-from paisadost import csvdata, dedupe, parse_email, parse_sms
-from paisadost.config import AS_OF, STORE_DIR, _get
+from server import csvdata, dedupe, parse_email, parse_sms
+from server.config import AS_OF, STORE_DIR, _get
 
 LLM_FALLBACK = _get("PAISA_LLM_FALLBACK", "1") == "1"
-from paisadost.models import Balance, CardObs, Due, Source, Txn
-from paisadost.sources import iter_emails, iter_sms, user_profile
+from server.models import Balance, CardObs, Due, Source, Txn
+from server.sources import iter_emails, iter_sms, user_profile
 
 CACHE_VERSION = 7
 
@@ -99,7 +99,7 @@ def build(user_id: str, as_of: date = AS_OF) -> Ledger:
 
     # Regex first; the LLM only labels what no rule understood (amounts verified against the text).
     if leftovers and LLM_FALLBACK:
-        from paisadost import llm_fallback
+        from server import llm_fallback
         lt, ld = llm_fallback.records(user_id, [sources[i] for i in leftovers])
         txns += lt; dues += ld
         counts["llm_txns"], counts["llm_dues"] = len(lt), len(ld)
@@ -201,11 +201,19 @@ def _cards(obs: List[CardObs], dues: List[Due], sources) -> Dict[str, Card]:
     return cards
 
 
+class _LedgerUnpickler(pickle.Unpickler):
+    def find_class(self, module: str, name: str):
+        # Saved ledgers from before the package rename reference these modules.
+        if module in {"paisadost.csvdata", "paisadost.loader", "paisadost.models"}:
+            module = "server." + module.split(".", 1)[1]
+        return super().find_class(module, name)
+
+
 def load(user_id: str, as_of: date = AS_OF, refresh: bool = False) -> Ledger:
     path = STORE_DIR / user_id / f"ledger-v{CACHE_VERSION}-{as_of.isoformat()}.pkl"
     if path.exists() and not refresh:
         with open(path, "rb") as fh:
-            return pickle.load(fh)
+            return _LedgerUnpickler(fh).load()
     ledger = build(user_id, as_of)
     path.parent.mkdir(parents=True, exist_ok=True)
     with open(path, "wb") as fh:

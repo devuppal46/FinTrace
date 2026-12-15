@@ -14,7 +14,7 @@ import time
 from dataclasses import dataclass, field
 from typing import Any, AsyncIterator, Awaitable, Callable, Dict, List, Optional, Union
 
-from cascadevoice import defaults as d
+from voice_ai import defaults as d
 
 logger = logging.getLogger(__name__)
 

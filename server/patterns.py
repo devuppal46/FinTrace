@@ -11,9 +11,9 @@ from collections import defaultdict
 from datetime import date, timedelta
 from typing import Dict, List
 
-from paisadost.dedupe import similar
-from paisadost.loader import Ledger
-from paisadost.models import Txn
+from server.dedupe import similar
+from server.loader import Ledger
+from server.models import Txn
 
 # Money that leaves but is not "spending": own transfers, card bill payments, investing.
 NOT_SPEND = {"Card payments", "Investments", "Transfers", "Income & refunds"}

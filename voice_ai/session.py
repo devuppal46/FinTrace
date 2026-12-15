@@ -29,13 +29,13 @@ from dataclasses import dataclass, field
 from typing import Any, Callable, List, Optional, Sequence
 from uuid import uuid4
 
-from cascadevoice import defaults as d
-from cascadevoice import turns
-from cascadevoice.audio.vad import FRAME_DURATION_MS, FRAME_SIZE_BYTES, VADEvent, VADProcessor, VADResult
-from cascadevoice.audio.vad_engines import describe_engine
-from cascadevoice.cache import AudioCache, audio_cache
-from cascadevoice.ear.scribe import Transcription
-from cascadevoice.events import (
+from voice_ai import defaults as d
+from voice_ai import turns
+from voice_ai.audio.vad import FRAME_DURATION_MS, FRAME_SIZE_BYTES, VADEvent, VADProcessor, VADResult
+from voice_ai.audio.vad_engines import describe_engine
+from voice_ai.cache import AudioCache, audio_cache
+from voice_ai.ear.scribe import Transcription
+from voice_ai.events import (
     ConnectedEvent,
     ControlEvent,
     ErrorEvent,
@@ -44,13 +44,13 @@ from cascadevoice.events import (
     TranscriptEvent,
     TurnCompleteEvent,
 )
-from cascadevoice.hooks import PassThrough, TurnHook, TurnPlan
-from cascadevoice.language import detect_local
-from cascadevoice.llm import END_CALL, VOICE_GUIDANCE, Conversation, TextDelta, Tool, ToolCall
-from cascadevoice.metrics import TurnMetrics
-from cascadevoice.playback import PlaybackClock
-from cascadevoice.text import SentenceBuffer, is_backchannel, is_noise_transcript
-from cascadevoice.transport import Transport
+from voice_ai.hooks import PassThrough, TurnHook, TurnPlan
+from voice_ai.language import detect_local
+from voice_ai.llm import END_CALL, VOICE_GUIDANCE, Conversation, TextDelta, Tool, ToolCall
+from voice_ai.metrics import TurnMetrics
+from voice_ai.playback import PlaybackClock
+from voice_ai.text import SentenceBuffer, is_backchannel, is_noise_transcript
+from voice_ai.transport import Transport
 
 logger = logging.getLogger(__name__)
 
@@ -101,10 +101,10 @@ class VoiceSession:
         on_event: Optional[Callable[[Event], Any]] = None,
     ) -> None:
         if llm is None or tts is None or ear_factory is None or batch_stt is None:
-            from cascadevoice.defaults import load_keys
-            from cascadevoice.ear.scribe import NoStreamEar, ScribeRealtimeStream
-            from cascadevoice.elevenlabs import ElevenLabsTTS, OpenAIBatch, ScribeBatch
-            from cascadevoice.llm import OpenAILLM
+            from voice_ai.defaults import load_keys
+            from voice_ai.ear.scribe import NoStreamEar, ScribeRealtimeStream
+            from voice_ai.elevenlabs import ElevenLabsTTS, OpenAIBatch, ScribeBatch
+            from voice_ai.llm import OpenAILLM
 
             keys = load_keys()
             llm = llm or OpenAILLM(keys.gemini, base_url=d.GEMINI_BASE_URL)

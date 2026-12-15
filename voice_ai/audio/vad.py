@@ -26,8 +26,8 @@ from dataclasses import dataclass
 from enum import Enum, auto
 from typing import Optional
 
-from cascadevoice.audio.codecs import SAMPLE_RATE, rms_energy as compute_rms
-from cascadevoice.audio.vad_engines import FrameClassifier, create_classifier
+from voice_ai.audio.codecs import SAMPLE_RATE, rms_energy as compute_rms
+from voice_ai.audio.vad_engines import FrameClassifier, create_classifier
 
 logger = logging.getLogger(__name__)
 
@@ -348,12 +348,12 @@ class VADProcessor:
 
     @classmethod
     def from_defaults(cls, *, classifier: Optional[FrameClassifier] = None) -> "VADProcessor":
-        """The pipeline's VAD, from cascadevoice.defaults.
+        """The pipeline's VAD, from voice_ai.defaults.
 
         Every millisecond-to-frame conversion lives here, so nothing else can
         drift from it.
         """
-        from cascadevoice import defaults as d
+        from voice_ai import defaults as d
 
         def frames(ms: float, floor: int = 1) -> int:
             return max(floor, round(ms / FRAME_DURATION_MS))

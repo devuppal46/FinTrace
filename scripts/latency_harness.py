@@ -27,13 +27,13 @@ import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from cascadevoice.audio.vad import VADProcessor           # noqa: E402
-from cascadevoice.audio.vad_engines import create_classifier  # noqa: E402
-from cascadevoice.cache import AudioCache                # noqa: E402
-from cascadevoice.ear.scribe import Transcription        # noqa: E402
-from cascadevoice.llm import TextDelta                   # noqa: E402
-from cascadevoice.session import VoiceSession            # noqa: E402
-from cascadevoice.transport import Transport             # noqa: E402
+from voice_ai.audio.vad import VADProcessor           # noqa: E402
+from voice_ai.audio.vad_engines import create_classifier  # noqa: E402
+from voice_ai.cache import AudioCache                # noqa: E402
+from voice_ai.ear.scribe import Transcription        # noqa: E402
+from voice_ai.llm import TextDelta                   # noqa: E402
+from voice_ai.session import VoiceSession            # noqa: E402
+from voice_ai.transport import Transport             # noqa: E402
 
 STT_COMMIT_S = 0.125     # Scribe realtime commit
 LLM_TTFT_S = 0.35        # first token

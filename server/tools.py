@@ -16,12 +16,12 @@ from dataclasses import asdict
 from datetime import date, datetime, timedelta
 from typing import Any, Awaitable, Callable, Dict, List, Optional
 
-from cascadevoice import Tool
-from paisadost import graph as graphmod
-from paisadost import patterns, recommend
-from paisadost.config import AS_OF, STORE_DIR
-from paisadost.loader import Ledger, load
-from paisadost.textparse import parse_date
+from voice_ai import Tool
+from server import graph as graphmod
+from server import patterns, recommend
+from server.config import AS_OF, STORE_DIR
+from server.loader import Ledger, load
+from server.textparse import parse_date
 
 Notify = Callable[[Dict[str, Any]], Awaitable[None]]
 
@@ -49,7 +49,7 @@ class Dost:
         self.reminders_path = STORE_DIR / user_id / "reminders.json"
         self.notify: Optional[Notify] = None
         self.speak = None                     # set during a call: say a line out loud
-        from paisadost import documents
+        from server import documents
         if documents.list_docs(user_id):
             documents.reapply_all(self)
             self.refresh()
@@ -290,7 +290,7 @@ class Dost:
             return {"error": "Need a query."}
         def run():
             from openai import OpenAI
-            from cascadevoice.defaults import load_keys
+            from voice_ai.defaults import load_keys
             r = OpenAI(api_key=load_keys().openai).responses.create(
                 model="gpt-4o-mini", tools=[{"type": "web_search"}],
                 input=f"{q}\nAnswer for India in 2 short sentences with prices in rupees if relevant, and name the source website.")

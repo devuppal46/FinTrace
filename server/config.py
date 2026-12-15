@@ -11,7 +11,7 @@ import os
 from datetime import date
 from pathlib import Path
 
-from cascadevoice.defaults import PROJECT_ROOT, _read_env_file
+from voice_ai.defaults import PROJECT_ROOT, _read_env_file
 
 _env = _read_env_file(PROJECT_ROOT / ".env")
 

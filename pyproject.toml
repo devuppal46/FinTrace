@@ -1,7 +1,7 @@
 [project]
-name = "cascadevoice"
+name = "voice-ai"
 version = "0.1.0"
-description = "Full-duplex cascade voice layer: Silero VAD, ElevenLabs Scribe realtime, OpenAI gpt-4o streaming, ElevenLabs Flash TTS."
+description = "Credit Dost's finance server and full-duplex voice engine."
 readme = "README.md"
 requires-python = ">=3.11"
 dependencies = [
@@ -28,7 +28,7 @@ requires = ["setuptools>=68"]
 build-backend = "setuptools.build_meta"
 
 [tool.setuptools.packages.find]
-include = ["cascadevoice*", "paisadost*"]
+include = ["voice_ai", "voice_ai.*", "server", "server.*"]
 
 [tool.pytest.ini_options]
 asyncio_mode = "auto"

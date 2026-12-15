@@ -10,8 +10,8 @@ from __future__ import annotations
 from dataclasses import asdict, dataclass, field
 from typing import Dict, List, Optional
 
-from paisadost import patterns
-from paisadost.loader import Ledger
+from server import patterns
+from server.loader import Ledger
 
 # Card finance charges are not in the data (they sit in password-protected
 # statements). These are the issuers' published monthly rates; anything that

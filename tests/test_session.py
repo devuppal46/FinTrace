@@ -5,11 +5,11 @@ from __future__ import annotations
 
 import asyncio
 
-from cascadevoice.audio.vad import VADEvent
-from cascadevoice.cache import AudioCache
-from cascadevoice.hooks import TurnPlan
-from cascadevoice.llm import Tool, ToolCall
-from cascadevoice.session import VoiceSession
+from voice_ai.audio.vad import VADEvent
+from voice_ai.cache import AudioCache
+from voice_ai.hooks import TurnPlan
+from voice_ai.llm import Tool, ToolCall
+from voice_ai.session import VoiceSession
 from tests.fakes import FakeBatch, FakeClock, FakeEar, FakeLLM, FakeTTS, RecordingTransport, StubVAD, until, vad
 
 

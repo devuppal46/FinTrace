@@ -11,7 +11,7 @@ import re
 from collections import OrderedDict
 from typing import Optional
 
-from cascadevoice import defaults as d
+from voice_ai import defaults as d
 
 _SPACES = re.compile(r"\s+")
 

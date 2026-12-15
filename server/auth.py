@@ -13,8 +13,8 @@ import secrets
 import time
 from typing import Dict, Optional
 
-from paisadost.config import _get
-from paisadost.sources import read_rows
+from server.config import _get
+from server.sources import read_rows
 
 COOKIE = "pd_session"
 MAX_AGE = 12 * 3600
