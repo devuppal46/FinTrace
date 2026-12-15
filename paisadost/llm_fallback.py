@@ -1,6 +1,6 @@
 """The last resort for SMS no regex understood: gpt-4o-mini labels them.
 
-Regex first, always (context.md). This only sees the leftovers, returns
+Regex runs first. This only sees the leftovers, returns
 structured fields, and is checked against the text: an amount that does
 not appear in the SMS itself is thrown away, so the LLM can read numbers
 but never invent one. Results are cached per user, so it runs once.

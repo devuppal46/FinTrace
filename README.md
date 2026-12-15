@@ -569,9 +569,9 @@ python -m pytest
 
 ## Done-when checklist
 
-Run `python -m pytest tests/test_paisadost.py -v`. The tests run on the real dataset and are skipped if `buildathon/` is missing.
+Run `python -m pytest tests/test_paisadost.py -v`. These checks require the raw dataset and are skipped when `buildathon/sms/sms.csv` is missing.
 
-| # | context.md check | How it's met | Test |
+| # | Behavior | How it's met | Test |
 |---|---|---|---|
 | 1 | `get_insights` returns ≥3 ranked insights, each with `source_ids` | `recommend.insights()` ranks by `impact_inr`, late dues first, and every `Insight` carries `source_ids` + `source_label` | `test_1_get_insights_ranked_with_sources` |
 | 2 | "Balance kitna hai?" returns balance with a source label | The `balance` intent regex matches Hinglish and Devanagari. One Fact per account, cited "from your … SMS on …" | `test_2_balance_with_source_label` |
@@ -581,7 +581,7 @@ Run `python -m pytest tests/test_paisadost.py -v`. The tests run on the real dat
 | 6 | A duplicate across SMS and statement merges into one fact with 2 source ids | `dedupe.merge_txns` on amount · date ±1 day · fuzzy merchant; e.g. the ₹101 Bank of Baroda SMS + Razorpay email → one txn, 2 source ids | `test_6_duplicate_across_sms_and_email_merges` |
 | 7 | Outgoing call fires only when due ≤2 days and balance < amount | `Dost.deadline_check`: no fire on real data; fires with a simulated low balance; no fire with a huge balance | `test_7_outgoing_call_rule` |
 
-All 7 pass on the current dataset. The full suite (`python -m pytest`) also runs the voice-layer tests offline, with no keys needed.
+The full suite (`python -m pytest`) also runs the voice-layer tests offline, with no keys needed.
 
 ---
 
@@ -639,6 +639,6 @@ All 7 pass on the current dataset. The full suite (`python -m pytest`) also runs
 ├── models/silero_vad.onnx
 ├── buildathon/               dataset (gitignored)
 ├── data/                     per-user caches: ledger, graph.db, reminders, LLM labels (gitignored)
-├── context.md · PLAN.md · SCHEMA.md · API.md
+├── SCHEMA.md · API.md
 └── pyproject.toml
 ```

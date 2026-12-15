@@ -1,6 +1,6 @@
 """Merge the same money event reported by several sources.
 
-Rule (context.md): same amount, dates within ±1 day, fuzzy-matching
+Rule: same amount, dates within ±1 day, fuzzy-matching
 merchant. The merged record keeps every source id. Dues merge on the same
 account (or title), amount and due date.
 """

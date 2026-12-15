@@ -9,7 +9,7 @@ The data runs to 16 Oct 2026. Times are IST.
 |---|---|---|---|
 | `sms/sms.csv` (user_id, sender, sms_id, body_text, received_at_ist) | 31,905 (21 users) | Bank debits/credits, **Avl Bal**, card spends + **Avl Lmt**, card statement alerts (**Total Amount Due, Min Due, due date**), EMI/premium/bill due notices, CIBIL enquiry alerts | txns, balances, dues, card limits, credit enquiries |
 | `emails/emails.csv` (user_id, email, subject, body, attachments_path, received_at) | 30,746 (24 users) | Card statement summaries in the body (Statement Date, Total Amount Due, Payment Due Date), bills, loan due notices, CAS/statement PDFs as attachments | dues, statement totals, second source for dedupe |
-| `emails/users_data.csv` (user_id, first_name, last_name, email, pan, date_of_birth) | 24 | Identity, plus the PAN/DOB the README says to use for protected PDFs | login identity, PDF passwords (blocked, see PLAN open question 1) |
+| `emails/users_data.csv` (user_id, first_name, last_name, email, pan, date_of_birth) | 24 | User identity and profile fields | demo login identity |
 | `emails/attachments/<user>/<msg>/*.pdf` | ~2,780 PDFs | Bank statements, card statements, Experian reports (password protected) | balances, card limits, CIBIL data (pending permission) |
 | `loan/customers.csv` (user_id, first_name, last_name, mobile, email, age, gender, city, state, pincode, signed_up_at) | 11,436 | Profile, mobile | profile |
 | `loan/loan_applications.csv` (… lender, loan_status, approved_amount, interest_rate_yearly_pct, total_interest, tenure_days, number_of_emi, emi_frequency, applied_at, disbursed_at …) | 19,364 | Loan terms incl. **APR** | loan APR, enquiry count |
@@ -25,7 +25,7 @@ The data runs to 16 Oct 2026. Times are IST.
 | `insurance/transactions.csv` (transaction_id, user_id, policy_id, purpose, amount_requested, status, resolved_at, …) | 32,974 | Premium debits | txns, failed debits |
 | `insurance/mandates.csv`, `transaction_events.csv`, `billing_attempt.csv`, `receivables.csv`, `applications.csv`, `policy_*`, `premium_rate_cards.csv`, `insurance_products.csv`, `cover_drafts.csv`, `insurance_eligibility_blocks.csv`, `partner_user_mappings.csv` | various | Autopay mandates, payment steps, product catalogue | supporting detail, not needed for the demo |
 
-**Gaps vs context.md:** there is no CIBIL CSV and no bank/card statement CSV. Credit data comes from SMS (card **Avl Lmt**, statement dues, CIBIL enquiry alerts) and email statement summaries. Full credit reports are in password-protected Experian PDFs.
+**Dataset gaps:** there is no CIBIL CSV and no bank/card statement CSV. Credit data comes from SMS (card **Avl Lmt**, statement dues, CIBIL enquiry alerts) and email statement summaries. Full credit reports are in password-protected Experian PDFs.
 
 ## Demo user
 

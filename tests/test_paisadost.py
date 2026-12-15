@@ -1,4 +1,4 @@
-"""context.md "DONE WHEN" checks, run on the real dataset (skipped if it is absent)."""
+"""Finance integration checks that require the raw dataset."""
 
 from __future__ import annotations
 
