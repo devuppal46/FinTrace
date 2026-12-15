@@ -407,6 +407,7 @@ body { font-size: var(--pd-fs-md); line-height: 1.5; -webkit-font-smoothing: ant
   backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px); border-radius: 0 !important; margin: 0 !important; width: auto !important; }
 .pd-side__brand { display: flex; align-items: center; gap: 10px; font-size: 18px; font-weight: 700; letter-spacing: -0.02em; padding: 4px 12px 18px; }
 .pd-side__nav { display: flex; flex-direction: column; gap: 4px; }
+.pd-side__ring { margin: 14px 4px 0; justify-content: center; }
 .pd-side__item { display: flex !important; align-items: center; gap: 12px; width: 100%; border: 0; background: none; text-align: left;
   font: inherit; font-size: var(--pd-fs-md); padding: 10px 12px; border-radius: 12px; cursor: pointer; color: var(--at-ink-2, #374151); }
 .pd-side__item .at-badge { font-size: 11px; }
@@ -732,6 +733,7 @@ html[data-theme="dark"] .at-tabs { background: var(--at-well) !important; }
 html[data-theme="dark"] .at-tab--active { background: rgba(255,255,255,0.08) !important; color: var(--at-ink) !important; }
 html[data-theme="dark"] .at-tab { color: var(--at-ink-2); }
 html[data-theme="dark"] :is(.at-btn--ghost, .pd-icon-btn) { background: rgba(255,255,255,0.05) !important; color: var(--at-ink) !important; }
+html[data-theme="dark"] .pd-side__ring { color: #13201a; }
 html[data-theme="dark"] .at-sidebar__item { color: var(--at-ink-2); }
 html[data-theme="dark"] .at-sidebar__item:hover { background: rgba(255,255,255,0.05) !important; color: var(--at-ink); }
 html[data-theme="dark"] .at-sidebar__item--active { background: var(--at-accent-wash) !important; color: var(--at-accent-deep) !important; }
@@ -764,12 +766,6 @@ html[data-theme="dark"] .at-card--smoke:not(.at-card--smoke-dark) svg text { fil
 html[data-theme="dark"] .pd-due__btn { background: none !important; box-shadow: none !important; }
 html[data-theme="dark"] .at-card--smoke:not(.at-card--smoke-dark) .at-badge { color: #6b4a00 !important; background: rgba(255,255,255,.55) !important; }
 
-/* sidebar demo trigger */
-.pd-demo { margin: 14px 4px 0; padding: 12px; border-radius: 14px; border: 1px dashed rgba(16,185,129,.4); background: rgba(16,185,129,.05);
-  display: flex; flex-direction: column; gap: 8px; }
-.pd-demo__row { display: flex; gap: 8px; }
-.pd-demo__row .at-btn { flex: 1; justify-content: center; }
-html[data-theme="dark"] .pd-demo { background: rgba(25,211,138,.06); border-color: rgba(25,211,138,.35); }
 html[data-theme="dark"] .pd-call__info { background: rgba(22, 30, 27, 0.92) !important; border: 1px solid rgba(25,211,138,.2) !important; color: var(--at-ink) !important; }
 html[data-theme="dark"] .pd-call__info * { color: inherit; }
 html[data-theme="dark"] .pd-call__info .pd-dim, html[data-theme="dark"] .pd-call__bal span { color: var(--at-ink-2) !important; }

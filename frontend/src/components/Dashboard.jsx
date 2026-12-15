@@ -256,21 +256,13 @@ export default function Dashboard({ user, onLogout }) {
     } catch (err) { if (!handleAuth(err)) toast(`Check failed: ${err.message}`, "error"); }
     finally { setChecking(false); }
   };
-  // Demo trigger: make FinTrace "call" now or in a few seconds (simulated low balance, same rule).
-  const [ringIn, setRingIn] = useState(0);
-  const ring = (delay = 0) => {
+  const ring = () => {
     if (inCall) { toast("Hang up first, then FinTrace can call you.", "info"); return; }
-    if (!delay) { checkDeadlines(true); return; }
-    setRingIn(delay);
+    if (!checking) checkDeadlines(true);
   };
   useEffect(() => {
-    if (!ringIn) return;
-    const t = setTimeout(() => { if (ringIn <= 1) { setRingIn(0); checkDeadlines(true); } else setRingIn(ringIn - 1); }, 1000);
-    return () => clearTimeout(t);
-  }, [ringIn]);
-  useEffect(() => {
     const onKey = (e) => {
-      if (e.shiftKey && (e.key === "R" || e.key === "r") && !/input|textarea|select/i.test(e.target.tagName)) { e.preventDefault(); ring(0); }
+      if (e.shiftKey && (e.key === "R" || e.key === "r") && !/input|textarea|select/i.test(e.target.tagName)) { e.preventDefault(); ring(); }
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
@@ -472,16 +464,9 @@ export default function Dashboard({ user, onLogout }) {
             </button>
           ))}
         </nav>
-        <div className="pd-demo">
-          <div className="at-label">Demo · FinTrace calls you</div>
-          <div className="pd-demo__row">
-            <Button variant="accent" size="sm" onClick={() => ring(0)} disabled={inCall || checking}><Icon name="phone" size={14} /> Ring me now</Button>
-            <Button variant="ghost" size="sm" onClick={() => (ringIn ? setRingIn(0) : ring(10))} disabled={inCall}>
-              {ringIn ? `Cancel (${ringIn}s)` : "Ring in 10s"}
-            </Button>
-          </div>
-          <span className="pd-dim pd-xs">Shift + R · uses a simulated low balance</span>
-        </div>
+        <Button className="pd-side__ring" variant="accent" size="sm" onClick={ring} disabled={inCall || checking}>
+          <Icon name="phone" size={14} /> Ring me now
+        </Button>
         {inCall && page !== "talk" && (
           <button type="button" className="pd-side__live" onClick={() => go("talk")}>
             <span className="pd-status__dot" /> In call · {STATUS_TEXT[status]}
