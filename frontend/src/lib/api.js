@@ -54,6 +54,12 @@ export async function bootstrap() {
   return null;
 }
 
+export async function getDemoCredentials() {
+  if (state.mockRest) return mockHandle("GET", "/api/demo-credentials");
+  const response = await raw("GET", "/api/demo-credentials");
+  return response.ok ? response.data : null;
+}
+
 export async function api(method, path, body) {
   if (state.mockRest) return mockHandle(method, path, body);
   let r;

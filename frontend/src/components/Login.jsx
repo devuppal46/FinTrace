@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { Button, Card, Field, Input, Icon, Badge } from "../atom";
 import RupeeOrb from "./RupeeOrb";
-import { get, post } from "../lib/api.js";
+import { getDemoCredentials, post } from "../lib/api.js";
 
 export default function Login({ onLogin, mock }) {
   const [demo, setDemo] = useState(null);
@@ -14,7 +14,7 @@ export default function Login({ onLogin, mock }) {
 
   useEffect(() => {
     let mounted = true;
-    get("/api/demo-credentials").then((credentials) => {
+    getDemoCredentials().then((credentials) => {
       if (mounted) setDemo(credentials);
     }).catch(() => {}); // Manual sign-in is still available.
     return () => { mounted = false; };
