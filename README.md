@@ -484,7 +484,7 @@ This is the existing full-duplex voice layer, reused unchanged except for its co
 
 | Stage | Choice | Notes |
 |---|---|---|
-| Capture | AudioWorklet → 16 kHz PCM-16, 20 ms frames | The Safari fixes are ported from `web/index.html` into `frontend/src/lib/voice.js` |
+| Capture | AudioWorklet → 16 kHz PCM-16, 20 ms frames | `frontend/src/lib/voice.js` includes Safari audio handling |
 | VAD | Silero (ONNX, `models/silero_vad.onnx`) | webrtcvad is the fallback. An adaptive noise floor and speaker focus ignore background voices |
 | End of turn | `EOU_SILENCE_MS = 500` | |
 | STT | **OpenAI `gpt-transcribe`** (batch, `STT_PROVIDER = "openai"`) | Chosen after a benchmark against `gpt-4o-transcribe`, `gpt-4o-mini-transcribe` and `whisper-1`; it was the most accurate on Hindi, Hinglish and noisy clips. **ElevenLabs Scribe realtime** (with batch Scribe fallback) is one switch away: `STT_PROVIDER = "scribe"` |
@@ -557,7 +557,7 @@ python -m pytest
 
 * Run `cd frontend && npm run dev` to serve on `:5173`, which proxies `/api` and `/ws` to `:8000`.
 * Add `?mock=1` to the URL to run the UI entirely on mock data with a simulated call.
-* If `frontend/dist` doesn't exist, `server.py` falls back to the original voice console at `web/index.html`.
+* If the frontend build is missing, run `npm ci` and `npm run build` in `frontend/`, then restart the server.
 
 ### `pyproject.toml`
 
@@ -634,7 +634,6 @@ The full suite (`python -m pytest`) also runs the voice-layer tests offline, wit
 │       ├── lib/              voice.js (mic/playback/WS), api.js, mock*.js
 │       └── atom/             AtomUI components + tokens
 ├── tests/                    test_paisadost.py (7 done-when checks) + voice-layer tests
-├── web/index.html            original voice console (fallback when no frontend build)
 ├── scripts/latency_harness.py
 ├── models/silero_vad.onnx
 ├── data/

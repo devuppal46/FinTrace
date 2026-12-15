@@ -16,7 +16,7 @@ from contextlib import asynccontextmanager
 from pathlib import Path
 
 from fastapi import FastAPI, File, Form, Request, UploadFile, WebSocket, WebSocketDisconnect
-from fastapi.responses import FileResponse, JSONResponse
+from fastapi.responses import JSONResponse, PlainTextResponse
 from fastapi.staticfiles import StaticFiles
 
 from cascadevoice import BrowserTransport, VoiceSession
@@ -303,12 +303,15 @@ async def call(websocket: WebSocket) -> None:
         await session.close(reason="browser_closed")
 
 
-if DIST.exists():
+if (DIST / "index.html").is_file():
     app.mount("/", StaticFiles(directory=DIST, html=True), name="app")
 else:
     @app.get("/")
-    async def index() -> FileResponse:
-        return FileResponse(ROOT / "web" / "index.html", headers={"Cache-Control": "no-store"})
+    async def index() -> PlainTextResponse:
+        return PlainTextResponse(
+            "Build the React frontend with `npm ci` and `npm run build` in `frontend/`, then restart the server.",
+            status_code=503,
+        )
 
 
 if __name__ == "__main__":

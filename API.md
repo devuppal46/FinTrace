@@ -31,8 +31,6 @@ type Due = { id: string; title: string; amount: number; due_date: string; kind: 
 
 ## WebSocket `/ws` (or `/ws?mode=outgoing&due_id=...`)
 
-The voice protocol is the same as `web/index.html` today:
-
 * **Client → server:**
   * binary 20 ms PCM-16 mono 16 kHz frames
   * `{"type":"user_text","text":...}`

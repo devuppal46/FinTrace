@@ -1,4 +1,4 @@
-// Voice client: ported from web/index.html (the working cascadevoice console).
+// Browser voice client for the cascadevoice WebSocket.
 // Keep the Safari fixes: one AudioContext at the device rate for capture AND
 // playback, EC/NS/AGC off in Safari only, 100 ms playback slices, gain-ramp
 // barge-in, and the WebSocket opened only after the audio graph is built.
