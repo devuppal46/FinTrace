@@ -1,34 +1,35 @@
-import React, { useEffect, useState } from "react";
+import React, { useState } from "react";
 import { Button, Card, Field, Input, Icon, Badge } from "../atom";
 import RupeeOrb from "./RupeeOrb";
-import { getDemoCredentials, post } from "../lib/api.js";
+import { post, startGuestSession } from "../lib/api.js";
 
 export default function Login({ onLogin, mock }) {
-  const [demo, setDemo] = useState(null);
-  const [editedEmail, setEmail] = useState(null);
-  const [editedPassword, setPassword] = useState(null);
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
   const [error, setError] = useState("");
-  const [busy, setBusy] = useState(false);
-  const email = editedEmail ?? demo?.email ?? "";
-  const password = editedPassword ?? demo?.password ?? "";
+  const [guestError, setGuestError] = useState("");
+  const [busy, setBusy] = useState(null);
 
-  useEffect(() => {
-    let mounted = true;
-    getDemoCredentials().then((credentials) => {
-      if (mounted) setDemo(credentials);
-    }).catch(() => {}); // Manual sign-in is still available.
-    return () => { mounted = false; };
-  }, []);
+  const openDemo = async () => {
+    setGuestError("");
+    setBusy("guest");
+    try {
+      const result = await startGuestSession();
+      onLogin(result.user);
+    } catch (err) {
+      setGuestError(err.message || "Could not start the demo.");
+    } finally { setBusy(null); }
+  };
 
   const submit = async (e) => {
     e.preventDefault();
-    setError(""); setBusy(true);
+    setError(""); setBusy("login");
     try {
       const r = await post("/api/login", { email: email.trim(), password });
       onLogin(r.user);
     } catch (err) {
       setError(err.status === 401 || err.name === "AuthError" ? (err.message && err.message !== "Not signed in" ? err.message : "Wrong email or password") : err.message || "Sign-in failed");
-    } finally { setBusy(false); }
+    } finally { setBusy(null); }
   };
 
   return (
@@ -52,14 +53,20 @@ export default function Login({ onLogin, mock }) {
             <Input aria-label="Email" type="email" autoComplete="username" placeholder="you@example.com" value={email}
               onChange={(e) => setEmail(e.target.value)} required />
           </Field>
-          <Field label="Password" help={demo && <>Demo password <code>{demo.password}</code></>} error={error || undefined}>
+          <Field label="Password" error={error || undefined}>
             <Input aria-label="Password" type="password" autoComplete="current-password" placeholder="Enter your password" value={password}
               onChange={(e) => setPassword(e.target.value)} error={!!error} required />
           </Field>
-          <Button variant="primary" size="lg" type="submit" busy={busy} disabled={busy} style={{ width: "100%" }}>
-            <Icon name="lock" size={17} /> {busy ? "Signing in…" : "Sign in"}
+          <Button variant="primary" size="lg" type="submit" busy={busy === "login"} disabled={!!busy}>
+            <Icon name="lock" size={17} /> {busy === "login" ? "Signing in…" : "Sign in"}
           </Button>
         </form>
+        <div className="pd-login__demo">
+          <Button size="lg" type="button" onClick={openDemo} busy={busy === "guest"} disabled={!!busy}>
+            <Icon name="sparkles" size={17} /> {busy === "guest" ? "Opening demo…" : "Try Demo"}
+          </Button>
+          {guestError && <span className="at-help at-help--error" role="alert">{guestError}</span>}
+        </div>
       </Card>
     </div>
   );

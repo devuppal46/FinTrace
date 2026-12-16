@@ -93,7 +93,7 @@ GEMINI_API_KEY=your_gemini_key
 # Optional
 ELEVENLABS_VOICE_ID=              # choose a voice available to your ElevenLabs plan
 OPENAI_API_KEY=your_openai_key   # used by web_lookup (or if STT_PROVIDER="openai")
-DEMO_PASSWORD=paisadost          # default login password
+DEMO_PASSWORD=                   # set a private password to enable dataset-account sign-in
 SESSION_SECRET=change-me
 AS_OF=2026-10-16                 # snapshot reference date
 ```
@@ -103,7 +103,7 @@ AS_OF=2026-10-16                 # snapshot reference date
 pip install -e ".[dev]"
 python -m server
 ```
-Open **`http://127.0.0.1:8000`** and sign in with the prefilled email `demo@fintrace.example` and password `demo123`. Existing persona emails in `data/datasets/emails/users_data.csv` still use `DEMO_PASSWORD`.
+Open **`http://127.0.0.1:8000`** and click **Try Demo** to open the original test-data dashboard without a password. It starts with the configured `DEMO_USER` and supports the voice session, evidence, and persona switching. Use **Sign in** with an existing persona email and the privately configured `DEMO_PASSWORD` for document uploads and saved reminders.
 
 ### 3. Frontend Dev / Mock Mode (Optional)
 ```bash

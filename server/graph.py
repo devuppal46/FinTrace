@@ -32,10 +32,11 @@ CREATE INDEX IF NOT EXISTS nodes_type ON nodes(type);
 
 
 class Graph:
-    def __init__(self, user_id: str) -> None:
-        self.path = STORE_DIR / user_id / "graph.db"
-        self.path.parent.mkdir(parents=True, exist_ok=True)
-        self.db = sqlite3.connect(self.path, check_same_thread=False)
+    def __init__(self, user_id: Optional[str]) -> None:
+        self.path = STORE_DIR / user_id / "graph.db" if user_id is not None else None
+        if self.path is not None:
+            self.path.parent.mkdir(parents=True, exist_ok=True)
+        self.db = sqlite3.connect(self.path if self.path is not None else ":memory:", check_same_thread=False)
         self.db.executescript(SCHEMA)
 
     # ── writes ───────────────────────────────────────────────────────────────
@@ -149,8 +150,8 @@ def _slug(s: str) -> str:
     return re.sub(r"[^a-z0-9]+", "-", s.lower()).strip("-")
 
 
-def build(ledger: Ledger) -> Graph:
-    g = Graph(ledger.user_id)
+def build(ledger: Ledger, *, in_memory: bool = False) -> Graph:
+    g = Graph(None if in_memory else ledger.user_id)
     g.clear()
     user = g.node(f"user:{ledger.user_id}", "User", ledger.name or ledger.user_id, as_of=ledger.as_of.isoformat())
 

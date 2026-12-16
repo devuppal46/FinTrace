@@ -268,6 +268,7 @@ code { font-family: var(--at-font-mono); }
 .pd-login__title { margin: 8px 0 0; }
 .pd-login__sub { margin: 0; max-width: 44ch; font-size: var(--at-text-lg); }
 .pd-login__card { padding: 28px; }
+.pd-login__demo { display: grid; gap: 8px; margin-top: 10px; text-align: center; }
 .pd-login__form { display: flex; flex-direction: column; gap: 16px; }
 @media (max-width: 860px) {
   .pd-login { grid-template-columns: 1fr; gap: 28px; padding: 28px 16px; }

@@ -352,7 +352,7 @@ export default function Dashboard({ user, onLogout }) {
       patchItem(id, () => ({ phase: "error", error: { code: err.code || "failed", message: err.message } }));
     }
   }, [handleAuth, reloadAll, page]);
-  const dragging = useFileDrag((f) => ingest(f));
+  const dragging = useFileDrag((f) => ingest(f), user.guest);
   const pickFile = (e) => { const f = e.target.files && e.target.files[0]; if (f) ingest(f); e.target.value = ""; };
 
   const firstName = (user.name || "").split(" ")[0];
@@ -395,7 +395,7 @@ export default function Dashboard({ user, onLogout }) {
       </div>
       <div className="pd-hints">
         <span className="at-label">Try saying</span>
-        {["Balance kitna hai?", "Agar 20 hazaar prepay karun?", "Mera CIBIL kaisa hai?", "Reminder laga do"].map((h) => (
+        {["Balance kitna hai?", "Agar 20 hazaar prepay karun?", "Mera CIBIL kaisa hai?", ...(!user.guest ? ["Reminder laga do"] : [])].map((h) => (
           <span key={h} className="pd-hint">“{h}”</span>
         ))}
       </div>
@@ -410,10 +410,12 @@ export default function Dashboard({ user, onLogout }) {
       <form className="pd-send" onSubmit={send}>
         <Input value={text} onChange={(e) => setText(e.target.value)} disabled={!inCall}
           placeholder={inCall ? "Type instead of speaking…" : "Start a call to type a message"} aria-label="Message" />
-        <input ref={fileInput} type="file" accept={ACCEPT} hidden onChange={pickFile} />
-        <Tooltip label="Attach a credit report or statement">
-          <Button type="button" variant="ghost" className="pd-attach" onClick={() => fileInput.current && fileInput.current.click()} aria-label="Attach document"><Icon name="mail" size={16} /></Button>
-        </Tooltip>
+        {!user.guest && <>
+          <input ref={fileInput} type="file" accept={ACCEPT} hidden onChange={pickFile} />
+          <Tooltip label="Attach a credit report or statement">
+            <Button type="button" variant="ghost" className="pd-attach" onClick={() => fileInput.current && fileInput.current.click()} aria-label="Attach document"><Icon name="mail" size={16} /></Button>
+          </Tooltip>
+        </>}
         <Button type="submit" variant="accent" disabled={!inCall || !text.trim()} aria-label="Send"><Icon name="send" size={16} /></Button>
       </form>
     </Card>

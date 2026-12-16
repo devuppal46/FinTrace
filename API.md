@@ -2,7 +2,7 @@
 
 Run `python -m server` to serve the FastAPI app in `server/app.py` on `http://127.0.0.1:8000`. The built frontend (`frontend/dist`) is served at `/`.
 In dev, Vite runs on `:5173` and proxies `/api` and `/ws` to `:8000`.
-Auth is a signed session cookie. `/api/demo-credentials`, `/api/login`, and `/api/logout` are available without it.
+Auth is a signed session cookie. `/api/guest`, `/api/login`, and `/api/logout` are available without it. Demo sessions use the original static test ledgers, with the voice session and persona picker. Document uploads and saved reminders require account sign-in.
 
 Money is a number in rupees. Dates are `YYYY-MM-DD`. Datetimes are ISO in IST.
 
@@ -20,7 +20,7 @@ type Due = { id: string; title: string; amount: number; due_date: string; kind: 
 
 | Method / path | Request | Response |
 |---|---|---|
-| `GET /api/demo-credentials` | none | `{email, password}` for the landing page's welcome login |
+| `POST /api/guest` | none | `200 {user: {id, name, guest: true}}` for the default test persona and sets the demo cookie |
 | `POST /api/login` | `{email, password}` | `200 {user: {id, name, email}}` and sets the cookie; `401 {error}` |
 | `POST /api/logout` | none | `200 {}` |
 | `GET /api/me` | none | `{user: {id, name, email}}` or 401 |

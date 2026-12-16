@@ -37,18 +37,22 @@ def rupees(x: float) -> str:
 
 
 class Dost:
-    _cache: Dict[str, "Dost"] = {}
+    _cache: Dict[tuple[str, bool], "Dost"] = {}
 
-    def __init__(self, user_id: str, as_of: date = AS_OF) -> None:
+    def __init__(self, user_id: str, as_of: date = AS_OF, *, demo: bool = False) -> None:
         self.user_id = user_id
+        self.demo = demo
         self.L: Ledger = load(user_id, as_of)
         self.P = patterns.analyze(self.L)
+        self.notify: Optional[Notify] = None
+        self.speak = None                     # set during a call: say a line out loud
+        self.reminders_path = STORE_DIR / user_id / "reminders.json"
+        if demo:
+            self.graph = graphmod.build(self.L, in_memory=True)
+            return
         self.graph = graphmod.Graph(user_id)
         if not self.graph.of_type("User"):
             graphmod.build(self.L)
-        self.reminders_path = STORE_DIR / user_id / "reminders.json"
-        self.notify: Optional[Notify] = None
-        self.speak = None                     # set during a call: say a line out loud
         from server import documents
         if documents.list_docs(user_id):
             documents.reapply_all(self)
@@ -60,10 +64,11 @@ class Dost:
         graphmod.build(self.L)
 
     @classmethod
-    def for_user(cls, user_id: str) -> "Dost":
-        if user_id not in cls._cache:
-            cls._cache[user_id] = cls(user_id)
-        return cls._cache[user_id]
+    def for_user(cls, user_id: str, *, demo: bool = False) -> "Dost":
+        key = (user_id, demo)
+        if key not in cls._cache:
+            cls._cache[key] = cls(user_id, demo=demo)
+        return cls._cache[key]
 
     async def _emit(self, payload: Dict) -> None:
         if self.notify:
@@ -254,6 +259,8 @@ class Dost:
         return {"facts": facts}
 
     async def set_reminder(self, args: Dict) -> Dict:
+        if self.demo:
+            return {"status": "not_set", "error": "Sign in with an account to save reminders."}
         title = (args.get("title") or "").strip()
         when = parse_date(str(args.get("date", "")), self.L.as_of) if args.get("date") else None
         if not title or not when:
@@ -277,6 +284,8 @@ class Dost:
         return {"status": "set", "reminder": {"title": title, "date": when.isoformat()}}
 
     def reminders(self) -> List[Dict]:
+        if self.demo:
+            return []
         try:
             return json.loads(self.reminders_path.read_text())
         except (FileNotFoundError, json.JSONDecodeError):
@@ -529,6 +538,7 @@ def outgoing_greeting(d: Dost, check: Dict) -> str:
     when = date.fromisoformat(due["due_date"])
     days = (when - d.L.as_of).days
     whenword = "आज" if days == 0 else "कल" if days == 1 else f"{when:%d %b} को"
+    follow_up = "क्या आप इस बिल के बारे में कुछ और जानना चाहेंगे?" if d.demo else "क्या मैं इसका रिमाइंडर लगा दूँ?"
     return (f"हैलो {first}, फिनट्रेस बोल रहा हूँ। आपका {due['title']} {rupees(due['amount'])} {whenword} ड्यू है, "
             f"{due['source_label']}, लेकिन {bal['account_ref']} में सिर्फ़ {rupees(bal['amount'])} हैं, {bal['source_label']}। "
-            f"क्या मैं इसका रिमाइंडर लगा दूँ?")
+            f"{follow_up}")

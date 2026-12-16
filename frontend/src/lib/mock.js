@@ -4,9 +4,10 @@ import { MOCK_USER, SOURCES, DUES, BALANCES, INSIGHTS, HEALTH, INITIAL_REMINDERS
 import { AuthError } from "./errors.js";
 
 const KEY = "pd_mock_session";
+const MOCK_GUEST = { id: "mock-guest", name: "Demo Guest", guest: true };
 const store = {
-  get() { try { return sessionStorage.getItem(KEY) === "1"; } catch { return mem.session; } },
-  set(v) { mem.session = v; try { v ? sessionStorage.setItem(KEY, "1") : sessionStorage.removeItem(KEY); } catch {} },
+  get() { try { return sessionStorage.getItem(KEY); } catch { return mem.session; } },
+  set(v) { mem.session = v; try { v ? sessionStorage.setItem(KEY, v) : sessionStorage.removeItem(KEY); } catch {} },
 };
 const mem = { session: false, reminders: [...INITIAL_REMINDERS], checks: 0, docs: [] };
 
@@ -106,16 +107,20 @@ export async function mockHandle(method, path, body) {
   await delay(120 + Math.random() * 180);
   const url = new URL(path, "http://x");
   const p = url.pathname;
-  if (p === "/api/demo-credentials") return { email: "demo@fintrace.example", password: "demo123" };
+  if (p === "/api/guest") {
+    store.set("guest");
+    return { user: MOCK_GUEST };
+  }
   if (p === "/api/login") {
     if (!body || !body.email || !body.password) throw new AuthError("Email and password are required");
-    store.set(true);
+    store.set("1");
     return { user: { ...MOCK_USER, email: body.email.includes("@") ? body.email : MOCK_USER.email } };
   }
   if (p === "/api/logout") { store.set(false); return {}; }
   if (!store.get()) throw new AuthError("Not signed in");
   switch (p) {
-    case "/api/me": return { user: MOCK_USER };
+    case "/api/me": return { user: store.get() === "guest" ? MOCK_GUEST : MOCK_USER };
+    case "/api/demo-users": return { users: [] };
     case "/api/dashboard":
       return { as_of: "2026-10-16", health: HEALTH, insights: INSIGHTS, dues: DUES, balances: BALANCES, reminders: mem.reminders };
     case "/api/sources": {

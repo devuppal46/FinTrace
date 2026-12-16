@@ -54,10 +54,11 @@ export async function bootstrap() {
   return null;
 }
 
-export async function getDemoCredentials() {
-  if (state.mockRest) return mockHandle("GET", "/api/demo-credentials");
-  const response = await raw("GET", "/api/demo-credentials");
-  return response.ok ? response.data : null;
+export async function startGuestSession() {
+  if (params.get("mock") === "1") return mockHandle("POST", "/api/guest");
+  const response = await raw("POST", "/api/guest");
+  if (!response.ok || !response.data?.user) throw new Error("Could not start the demo. Try again in a moment.");
+  return response.data;
 }
 
 export async function api(method, path, body) {
